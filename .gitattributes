@@ -1,0 +1,5 @@
+# base64-wrapped models: one huge line each, never worth diffing or line-ending conversion
+*-glb.json -diff -text
+*.glb binary
+*.blend binary
+*.webp binary

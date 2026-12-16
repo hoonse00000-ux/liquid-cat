@@ -1,0 +1,9 @@
+﻿
+[bake    0.2s] converted 341
+[bake    0.2s] triangles after convert 56950
+[bake    0.3s] pre-joined walls 34 -> Walls
+[bake    0.4s] pre-joined kitchen 85 -> Kitchen
+[bake    0.4s] pre-joined furniture 60 -> Furniture
+[bake    0.5s] pre-joined props 149 -> Props
+[bake    0.5s] pre-joined rugs 6 -> Rugs
+[bake    0.5s] group floor 1 objects

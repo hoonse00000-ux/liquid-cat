@@ -1,0 +1,23 @@
+# Keep the playable game, the Blender sources and the scripts; skip renders, bakes, previews and caches.
+
+# old pre-rendered version and its renders
+/artifact/
+/render/
+/test_renders/
+
+# the still-image story was replaced by the real-time one (game/story.js)
+/game/story/
+
+# working files: previews, bake intermediates, rendered sounds, scratch scenes
+/work/**/*.png
+/work/**/*.jpg
+/work/**/*.exr
+/work/**/*.wav
+/work/**/*.mp4
+/work/**/*.blend
+/work/**/*.glb
+
+# Blender backups, Python caches, local app settings
+*.blend1
+__pycache__/
+/.claude/

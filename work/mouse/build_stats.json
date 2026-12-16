@@ -1,0 +1,55 @@
+{
+ "tris_body": 6748,
+ "tris_eyes": 760,
+ "tris_total": 7508,
+ "body_len": 0.0967,
+ "body_top": 0.0498,
+ "total_top": 0.0621,
+ "min_z": 0.0,
+ "tail_len_total": 0.0967,
+ "bbox_y": [
+  -0.0483,
+  0.1315
+ ],
+ "bbox_x": [
+  -0.0349,
+  0.0348
+ ],
+ "bones": 23,
+ "clips": {
+  "Idle": {
+   "frames": 60,
+   "seconds": 2.0,
+   "loop": true
+  },
+  "Walk": {
+   "frames": 18,
+   "seconds": 0.6,
+   "loop": true
+  },
+  "Run": {
+   "frames": 10,
+   "seconds": 0.333,
+   "loop": true
+  },
+  "Sniff": {
+   "frames": 45,
+   "seconds": 1.5,
+   "loop": true
+  },
+  "LookAround": {
+   "frames": 60,
+   "seconds": 2.0,
+   "loop": true
+  },
+  "Lunge": {
+   "frames": 15,
+   "seconds": 0.5,
+   "loop": false
+  }
+ },
+ "offset_y": 0.00734,
+ "glb_bytes": 393176,
+ "blend_bytes": 626401,
+ "seconds": 4.1
+}

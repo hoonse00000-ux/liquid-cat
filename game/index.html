@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>작은 젤리 고양이</title>
+<style>
+/* VOICE: 글자 없는 한 화면 게임. 능력을 쓸 수 있는 자리에서만 짧은 한국어 안내가 뜬다
+   IDEA: 그림 이야기가 끝나면 곧장 부엌 바닥. 작아진 검은 젤리 고양이가 쥐를 피해 다니고, 유리잔·틈새·물웅덩이·냉장고·스툴에서 액체 고양이의 능력을 쓴다
+   PICTURE: 구운 빛의 부엌(실시간 3D), 바닥 높이의 카메라, 뒤·앞·1인칭 시점은 P, 드래그로 시점 이동
+   COLOUR/TYPE: 장면색 그대로, 안내 알약만 글자
+   LAYOUT: 화면 전체가 장면, 터치 기기만 조이스틱, 안내 알약은 아래 가운데(터치는 조이스틱 위) */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d0906;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+@media (pointer:fine){body.play #c{cursor:grab}body.play.grabbing #c{cursor:grabbing}}
+#vig{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 80% 75% at 50% 50%,rgba(0,0,0,0) 36%,rgba(34,2,6,.5) 68%,rgba(8,0,2,.92) 100%)}
+#eg,#ei,#dim{position:fixed;inset:0;pointer-events:none;opacity:0}
+#eg{background:radial-gradient(ellipse 72% 66% at 50% 52%,rgba(255,236,210,0) 58%,rgba(255,236,210,.13) 65%,rgba(255,236,210,0) 71%),
+  radial-gradient(ellipse 72% 66% at 50% 52%,rgba(0,0,0,0) 40%,rgba(24,11,3,.5) 72%,rgba(5,2,0,.94) 100%)}
+#ei{background:radial-gradient(ellipse 76% 70% at 50% 50%,rgba(225,242,255,0) 48%,rgba(214,236,252,.32) 76%,rgba(242,250,255,.8) 100%)}
+#dim{background:#030201}
+#fade{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0}
+.joy{position:fixed;left:max(28px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(13,9,6,.35);border:2px solid rgba(255,244,227,.35);display:none;touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,244,227,.85);box-shadow:0 4px 14px rgba(0,0,0,.4);will-change:transform;pointer-events:none}
+@media (pointer:coarse){body.play .joy{display:block}}
+/* prompt pills: key cap + short Korean phrase; on touch the pill itself is the button */
+.pills{position:fixed;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px));transform:translateX(-50%);display:flex;flex-direction:row;align-items:center;gap:10px;pointer-events:none;z-index:3}
+.pill{appearance:none;-webkit-appearance:none;border:0;margin:0;display:flex;align-items:center;gap:9px;padding:6px 16px 6px 6px;border-radius:999px;background:rgba(20,12,7,.6);color:#fff4e3;font:500 15px/1 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,244,227,.14);opacity:0;transform:translateY(12px) scale(.94);transition:opacity .22s ease,transform .3s cubic-bezier(.2,.9,.3,1.25);pointer-events:none;touch-action:manipulation;outline:none}
+.pill.on{opacity:1;transform:none;pointer-events:auto}
+.pill .k{min-width:30px;height:30px;padding:0 9px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(#fffaf1,#eadcc9);color:#2a1a10;font-weight:700;font-size:14px;box-shadow:0 2px 0 #a48d74,0 3px 6px rgba(0,0,0,.28)}
+.pill .k.w{font-size:12px;padding:0 12px}
+.pill .ic{display:none}
+.pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){
+  .pills{bottom:calc(max(28px,env(safe-area-inset-bottom)) + 150px);flex-direction:column-reverse}
+  .pill{min-height:50px;padding:7px 18px 7px 7px;font-size:15px}
+  .pill .k{display:none}
+  .pill .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(255,244,227,.16)}
+  .pill:active{transform:scale(.95)}
+}
+.load{position:fixed;inset:0;display:grid;place-items:center;background:#0d0906;transition:opacity .6s}
+.bar{width:min(50vw,280px);height:4px;border-radius:2px;background:#3d2b1d;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#f2b705}
+.load.out{opacity:0;pointer-events:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+</head>
+<body>
+<canvas id="c" role="img" aria-label="작아진 검은 젤리 고양이가 부엌 바닥에서 쥐를 피해 다니는 게임. 방향키나 WASD로 움직이고 Shift를 누르면 달립니다. 화면을 드래그하면 지금 시점에서 카메라가 고양이 둘레로 돌아가고, P 키로 뒤·앞·1인칭 시점을 전환하며, R로 처음 자리로 돌아갑니다. 1인칭에서는 W와 S로 앞뒤로 걷고 A와 D로 방향을 돌며, 드래그로 고개를 돌립니다. 능력을 쓸 수 있는 자리에 가면 화면 아래에 안내가 나타납니다. 유리잔 곁에서 스페이스로 잔 속에 숨고, 찬장 밑 틈새에서 E로 스며들어 반대편으로 빠져나가고, 물웅덩이에서 Q로 녹아들고, 냉장고 앞에서 X로 얼음 고양이가 되고, 쥐에게 쫓길 때 F로 넷으로 분열하고, 스툴 다리 곁에서 C로 길게 늘어나 가로대에 올라갑니다. 터치 기기에서는 왼쪽 아래 조이스틱으로 움직이고 안내 버튼을 눌러 능력을 씁니다."></canvas>
+<div id="vig"></div>
+<div id="eg"></div>
+<div id="ei"></div>
+<div id="dim"></div>
+<div id="fade"></div>
+<div class="joy" id="joy"><i id="knob"></i></div>
+<div class="pills" id="pills" aria-hidden="true"><button class="pill" id="pl0" type="button" tabindex="-1"><i class="ic"></i><b class="k"></b><span></span></button><button class="pill" id="pl1" type="button" tabindex="-1"><i class="ic"></i><b class="k"></b><span></span></button></div>
+<div class="load" id="load"><div class="bar"><i id="lb"></i></div></div>
+
+<script>
+/* Asset download with byte progress. Plain script so it starts before three.js arrives from the CDN.
+   The story itself is real-time 3D (story.js), played by the module below once everything is built. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const JC = window.JC = { ready: false, started: false };
+
+  // the host serves .json but not .glb, so each GLB travels base64-wrapped as {"b64": "..."} (work/game/glb2json.py)
+  // SIZES are only estimates for the bar until content-length arrives. OPTIONAL files may be missing (resolve to null).
+  const SIZES = { 'kitchen-glb.json': 7220467, 'cat-glb.json': 1067607, 'mouse-glb.json': 524247, 'realcat-glb.json': 1401547, 'colliders.json': 7664 };
+  const OPTIONAL = { 'realcat-glb.json': 1 };
+  function unwrapGlb(u8) {
+    const s = JSON.parse(new TextDecoder().decode(u8)).b64;
+    const bin = atob(s), out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out.buffer;
+  }
+  const NAMES = Object.keys(SIZES);
+  const got = {}, tot = {};
+  const lb = $('lb');
+  let lastW = '';
+  function setBar() {
+    let g = 0, t = 0;
+    for (const k of NAMES) { g += got[k] || 0; t += tot[k] !== undefined ? tot[k] : SIZES[k]; }
+    const w = (Math.min(1, g / Math.max(t, 1)) * 100).toFixed(1) + '%';
+    if (w !== lastW) { lastW = w; lb.style.width = w; }
+  }
+  async function fetchBuf(name) {
+    const res = await fetch(name);
+    if (!res.ok) {
+      if (OPTIONAL[name]) { got[name] = tot[name] = 0; setBar(); return null; }
+      throw new Error(name + ' ' + res.status);
+    }
+    const len = +res.headers.get('content-length') || 0;
+    if (len) tot[name] = len;
+    const glb = name.endsWith('-glb.json');
+    if (!res.body || !res.body.getReader) {
+      const b = await res.arrayBuffer(); got[name] = tot[name] = b.byteLength; setBar();
+      return glb ? unwrapGlb(new Uint8Array(b)) : b;
+    }
+    const rd = res.body.getReader(), parts = [];
+    let n = 0;
+    for (;;) {
+      const r = await rd.read();
+      if (r.done) break;
+      parts.push(r.value); n += r.value.length; got[name] = n;
+      if (n > (tot[name] || 0)) tot[name] = n;
+      setBar();
+    }
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    got[name] = tot[name] = n; setBar();
+    return glb ? unwrapGlb(out) : out.buffer;
+  }
+  // resolves to an object keyed by file name (null for a missing optional file)
+  JC.assets = Promise.all(NAMES.map(n => fetchBuf(n).catch(e => { if (OPTIONAL[n]) return null; throw e; })))
+    .then(list => { const o = {}; NAMES.forEach((n, i) => { o[n] = list[i]; }); return o; });
+  JC.assets.catch(e => console.error(e));
+
+  // hide the loading bar (called by the story when its first shot is on screen, or by the game when it starts)
+  JC.hideLoad = function () {
+    const ld = $('load');
+    if (!ld || ld.classList.contains('out')) return;
+    ld.classList.add('out');
+    setTimeout(() => ld.remove(), 700);
+  };
+  JC.reveal = function () { JC.started = true; JC.hideLoad(); };
+  addEventListener('contextmenu', e => e.preventDefault());
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createSfx } from './sfx.js?v=2';   // ?v= busts stale module caches after a republish
+
+const JC = window.JC;
+const $ = id => document.getElementById(id);
+const coarse = matchMedia('(pointer:coarse)').matches;
+const sfx = createSfx();   // sound effects (sfx.js): synthesised acoustic sounds, unlocked by the first tap or key
+
+// ================= tuning =================
+const D2R = Math.PI / 180;
+const CAT_SCALE = 0.15, MOUSE_SCALE = 1.25;
+const CAT_R = 0.02, MOUSE_R = 0.03, GLASS_R = 0.036;              // collision circles (m)
+const CAT_WALK = 0.10, CAT_RUN = 0.28;                             // m/s
+const CAT_ACCEL = 1.6, CAT_DECEL_WALK = 0.4, CAT_STOP_TIME = 0.25, CAT_TURN = 12;
+const CAT_WALK_TS = 4.0, CAT_RUN_TS = 3.3;                         // anim timeScale at full walk/run speed (~75-80% foot sync)
+const MOUSE_WALK = 0.07, MOUSE_TROT = 0.12, MOUSE_RUN = 0.22;      // wander / search / chase m/s
+const MOUSE_WALK_TS = MOUSE_WALK / (0.06 * MOUSE_SCALE), MOUSE_RUN_TS = MOUSE_RUN / (0.19 * MOUSE_SCALE);
+const SIGHT = 0.9, SIGHT_COS = Math.cos(110 * D2R), HEAR = 0.3, LOS_MIN_R = 0.07;
+const LOST_TIME = 2.0, REPLAN = 0.3, ALERT_TIME = 0.35;
+const LUNGE_DIST = 0.12, LUNGE_SPEED = 0.5, CATCH_DIST = 0.036, GRACE = 2.0;   // CATCH_DIST: mouse nose to cat centre
+const GRID = 0.045, INFLATE = MOUSE_R + 0.014;
+const GLASS_REACH = 0.155, GLASS_TOP = 0.10, RIM_CLEAR = 0.097;
+const DIVE_T0 = 0.2, DIVE_DUR = 0.55, DIVE_END_Y = 0.035;
+const EXIT_T0 = 0.1, EXIT_DUR = 0.46, EXIT_DIST = 0.12, EXIT_H = 0.1, EXIT_Y0 = 0.04;
+const LIQ_BASE = 0.0105, LIQ_H = 0.0345, LIQ_RISE = 0.55, LIQ_DRAIN = 0.45;   // 0.0105 + 0.0345 = 45% of 0.10
+const EYE_Y = 0.028, EYE_R = 0.0284, EYE_W = 0.034, EYE_H = 0.017;
+const IDLE_LIFE = 6.0;
+const JOY_R = 44, JOY_DEAD = 0.18, JOY_RUN = 0.75;
+const CAM_FOV = 58, CAM_MIN_HFOV = 62, CAM_DAMP = 5, CAM_FOLLOW = 10, CAM_AHEAD = 0.06, CAM_PAD = 0.014;
+const VIEWS = [
+  { o: 0, d: 0.22, h: 0.06, l: 0.026, fp: false },         // back (yaw from the reference camera)
+  { o: Math.PI, d: 0.22, h: 0.06, l: 0.026, fp: false },   // front
+  { o: 0, d: 0.22, h: 0.06, l: 0.026, fp: true },          // first person: the cat's eyes
+];
+// drag-to-look: ~180 deg per screen width; third person orbits around the cat, first person turns the head
+const DRAG_TH = 6, DRAG_YAW = Math.PI, DRAG_PITCH = Math.PI * 0.5;
+const EL_MAX = Math.atan2(0.55, 0.10);   // orbit ceiling: the old top view's elevation
+const FP_FOV = 72, FP_MIN_HFOV = 80, FP_NEAR = 0.0015, TP_NEAR = 0.004, FP_TURN = 2.6, FP_BACK = 0.045, FP_PMAX = 50 * D2R;
+
+// ---- abilities (positions measured in assets/kitchen_full.blend with work/abilities/probe_*.py; three.js coords) ----
+const SPOT_R = 0.075, SPOT_KEEP = 1.35;                 // spot radius, hysteresis factor before the pill hides
+const GAP_SPEED = 1.1, GAP_STAND = 0.123;               // m/s along the tunnel; stand point in front of the plinth
+const PUD_SPEED = 0.05, PUD_R = 0.03, PUD_H = 0.0065;   // puddle cat: slither speed, blob radius / height
+const ICE_T = 7.0, ICE_HALF = 0.029, ICE_R = 0.033, ICE_ACC = 0.6, ICE_MAX = 0.5, ICE_FRIC = 0.3, ICE_K = 0.8;
+const SPLIT_DIST = 0.5, SPLIT_CD = 10, SPLIT_T = 3.0, DECOY_T = 4.0, BLOB_R = 0.012, BLOB_SPEED = 0.2, DECOY_SPEED = 0.17;
+const PERCH_Y = 0.231, LEG_REACH = 0.09;                // stool rung tops (y 0.209-0.231); reach from a leg base centre
+// gap tunnels follow the foot of the plinths (kick boards recessed 6 cm under the doors, 9 cm tall); each end is a mouth
+const TUNNEL_PTS = [
+  // left wall: under cabLeft, past the fridge grille, behind the stove, out under cabBack by the stove
+  [-1.708, -0.80, -1.708, -1.985, -1.708, -2.08, -1.475, -2.08, -1.415, -2.32, -0.63, -2.32, -0.60, -2.208, -0.42, -2.208],
+  // back right: under cabBack between the stools, round the corner cabinet, out under cabRight
+  [0.98, -2.208, 1.668, -2.208, 1.708, -2.165, 1.708, -1.30],
+];
+const TUNNEL_N = [[1, 0, 0, 1], [0, 1, -1, 0]];   // outward normals of the start and end mouths
+const GAP_LINES = [ // dark shadow gap along the foot of each plinth: centre x, z, outward nx, nz, half length
+  [-1.7085, -1.115, 1, 0, 0.86], [0.505, -2.2085, 0, 1, 1.12], [1.7085, -1.635, -1, 0, 0.51],
+];
+const STOOL_RUNGS = [ // rung axis ends at y 0.22 (x0, z0, x1, z1)
+  [0.6526, -1.83, 0.493, -1.9332], [0.49, -1.9326, 0.3868, -1.773], [0.3874, -1.77, 0.547, -1.6668], [0.55, -1.6674, 0.6532, -1.827],
+  [1.3078, -2.0157, 1.1645, -1.8909], [1.1643, -1.8878, 1.2891, -1.7445], [1.2922, -1.7443, 1.4355, -1.8691], [1.4357, -1.8722, 1.3109, -2.0155],
+];
+const FRIDGE_X = -1.535, FRIDGE_Z = -1.99, FRIDGE_UNDER = -2.07, ICE_Z0 = -2.052, ICE_Z1 = -1.945;   // reachable strip of the fridge front
+const FOOT = { catWalk: [0.0, 0.5], catRun: [0.0, 0.57], mouseWalk: [0.0, 0.5], mouseRun: [0.45, 0.95] };   // footfall phases (probe_feet.py)
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const damp = (lambda, dt) => 1 - Math.exp(-lambda * dt);
+const lerp = (a, b, t) => a + (b - a) * t;
+function kf(t, TT, VV) {   // smooth piecewise curve through keyframes (constant arrays, no allocation)
+  if (t <= TT[0]) return VV[0];
+  for (let i = 1; i < TT.length; i++) if (t < TT[i]) { const u = (t - TT[i - 1]) / (TT[i] - TT[i - 1]); return VV[i - 1] + (VV[i] - VV[i - 1]) * u * u * (3 - 2 * u); }
+  return VV[VV.length - 1];
+}
+// shared squash curves: melt into liquid (anticipation squash, pop up, flatten) and reform (rise, overshoot, settle)
+const KM_T = [0, 0.13, 0.22, 0.5], KM_SY = [1, 0.76, 1.08, 0.12], KM_SX = [1, 1.14, 0.94, 1.7];
+const KR_T = [0, 0.16, 0.27, 0.4], KR_SY = [0.14, 1.22, 0.9, 1], KR_SX = [1.6, 0.88, 1.05, 1];
+
+// ================= renderer =================
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance', stencil: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.setClearColor(0x2a1a10, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(CAM_FOV, innerWidth / innerHeight, TP_NEAR, 12);
+const aniso = Math.min(renderer.capabilities.getMaxAnisotropy(), coarse ? 4 : 8);
+
+{
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  pm.dispose();
+}
+scene.add(new THREE.HemisphereLight(0xffe4c8, 0x7a4a2c, 1.15));
+const sun = new THREE.DirectionalLight(0xffc27e, 2.6);
+sun.position.set(-0.35, 0.9, -2.2).normalize();
+scene.add(sun);
+const sunDir = sun.position.clone().normalize();
+
+// ================= materials =================
+const uSunView = { value: new THREE.Vector3(0, 0, 1) };
+const jelly = new THREE.MeshPhysicalMaterial({
+  color: 0x0b0809, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.85,
+});
+jelly.onBeforeCompile = sh => {
+  sh.uniforms.uSunView = uSunView;
+  sh.fragmentShader = 'uniform vec3 uSunView;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+  {
+    vec3 vdir = normalize(vViewPosition);
+    float nv = clamp(dot(normal, vdir), 0.0, 1.0);
+    float rim = pow(1.0 - nv, 2.6);
+    float thin = pow(1.0 - nv, 1.4);
+    float back = pow(clamp(dot(-vdir, uSunView), 0.0, 1.0), 2.0);
+    outgoingLight += vec3(0.62, 0.27, 0.07) * (rim * 0.32 + back * thin * 0.9);
+    outgoingLight += vec3(0.10, 0.04, 0.012) * (0.25 + 0.75 * thin) * 0.25;
+  }
+  #include <opaque_fragment>`);
+};
+
+function glassMat(a0, a1, rim) {
+  const m = new THREE.MeshStandardMaterial({
+    color: 0x000000, roughness: 0.04, metalness: 0, transparent: true, depthWrite: false,
+    side: THREE.DoubleSide, envMapIntensity: 1.5,
+  });
+  const A0 = a0.toFixed(3), A1 = a1.toFixed(3), RM = rim.toFixed(3);
+  m.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+    {
+      float nv = abs(dot(normal, normalize(vViewPosition)));
+      float fr = pow(1.0 - nv, 3.0);
+      float lum = dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11));
+      gl_FragColor.rgb += vec3(0.95, 0.97, 1.0) * fr * ${RM};
+      gl_FragColor.a = clamp(${A0} + ${A1} * fr + lum * 0.9, 0.0, 0.92);
+    }`);
+  };
+  m.customProgramCacheKey = () => 'glass' + A0 + A1 + RM;
+  return m;
+}
+
+function makeBlobTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.65)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+function makeEyeTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  for (const cx of [66, 190]) {
+    g.save(); g.translate(cx, 64); g.scale(1, 1.1);
+    const gr = g.createRadialGradient(-8, -10, 4, 0, 0, 52);
+    gr.addColorStop(0, '#fff07a'); gr.addColorStop(0.5, '#ffcc33'); gr.addColorStop(0.85, '#f2b705'); gr.addColorStop(1, '#a86c00');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 52, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 4; g.strokeStyle = 'rgba(50,24,0,.85)'; g.stroke();
+    // big round-ish pupil like the cat model's eyes (about 55% of the eye width)
+    g.fillStyle = '#120803'; g.beginPath(); g.ellipse(0, 3, 28, 37, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-13, -16, 11, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(12, 17, 5, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+  return t;
+}
+// dark plinth gap: left half a soft line (opaque at the floor), right half an arched mouth
+function makeSlotTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 32;
+  const g = c.getContext('2d');
+  let gr = g.createLinearGradient(0, 32, 0, 0);
+  gr.addColorStop(0, 'rgba(0,0,0,.95)'); gr.addColorStop(0.5, 'rgba(0,0,0,.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 32);
+  g.save(); g.beginPath(); g.ellipse(96, 33, 30, 30, 0, Math.PI, 2 * Math.PI); g.closePath(); g.clip();
+  gr = g.createRadialGradient(96, 34, 2, 96, 34, 31);
+  gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.7, 'rgba(0,0,0,.95)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(64, 0, 64, 32); g.restore();
+  const t = new THREE.CanvasTexture(c); t.anisotropy = aniso;
+  return t;
+}
+function makeFrostTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  let s = 7;
+  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * 64, y = rnd() * 64, r = 2 + rnd() * 9;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,' + (0.25 + rnd() * 0.5).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1;
+  for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(rnd() * 64, rnd() * 64); g.lineTo(rnd() * 64, rnd() * 64); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+// ================= animation helper (manual crossfades, weights normalised) =================
+class AnimSet {
+  constructor(root, clips, once) {
+    this.mixer = new THREE.AnimationMixer(root);
+    this.acts = {}; this.list = [];
+    for (const clip of clips) {
+      const a = this.mixer.clipAction(clip);
+      const isOnce = once.indexOf(clip.name) >= 0;
+      if (isOnce) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+      a.weight = 0;
+      const e = { name: clip.name, a, w: 0, once: isOnce, dur: clip.duration, on: false };
+      this.acts[clip.name] = e; this.list.push(e);
+    }
+    this.cur = null; this.rate = 5;
+  }
+  play(name, fade = 0.2, restart = false, startAt = 0, ts = 1) {
+    const e = this.acts[name];
+    if (!e) return;
+    this.rate = 1 / Math.max(fade, 0.001);
+    if (this.cur === e && !restart) return;
+    if (restart || e.once || e.w < 0.001 || !e.on) { e.a.reset(); e.a.time = startAt; }
+    e.a.timeScale = ts; e.a.play(); e.on = true;
+    this.cur = e;
+  }
+  snap(name) {
+    for (let i = 0; i < this.list.length; i++) { const e = this.list[i]; e.w = 0; e.a.weight = 0; e.a.stop(); e.on = false; }
+    const e = this.acts[name];
+    e.w = 1; e.a.reset(); e.a.weight = 1; e.a.timeScale = 1; e.a.play(); e.on = true; this.cur = e;
+  }
+  get name() { return this.cur ? this.cur.name : ''; }
+  finished() { return !!this.cur && this.cur.once && this.cur.a.time >= this.cur.dur - 1e-4; }
+  update(dt) {
+    const L = this.list, step = this.rate * dt;
+    let sum = 0;
+    for (let i = 0; i < L.length; i++) {
+      const e = L[i], t = e === this.cur ? 1 : 0;
+      if (e.w !== t) e.w = t > e.w ? Math.min(t, e.w + step) : Math.max(t, e.w - step);
+      sum += e.w;
+    }
+    for (let i = 0; i < L.length; i++) {
+      const e = L[i];
+      e.a.weight = sum > 0 ? e.w / sum : 0;
+      if (e.on && e.w <= 0 && e !== this.cur) { e.a.stop(); e.on = false; }
+    }
+    this.mixer.update(dt);
+  }
+}
+
+// ================= world state =================
+let B, phi0 = 0, glassX = 0, glassZ = 0, catSpawnX = 0, catSpawnZ = 0, mouseSpawnX = 0, mouseSpawnZ = 0;
+const boxes = [], circles = [];
+let catRoot, catModel, mouseRoot, catAnim, mouseAnim, liquid, eyes, eyeMat, shCat, shMouse, eyeAnchor, chestBone, chestRestY = 0;
+const S = { state: 'load', fade: 0, grace: 0, ct: 0, respawned: false, splitCd: 0 };
+const cat = { p: new THREE.Vector3(), y: 0, yaw: 0, tYaw: 0, dx: 0, dz: 1, speed: 0, dec: 0.4, runI: false, back: false, s: 'free', t: 0, ev: 0, vis: true, k: 1,
+  x0: 0, z0: 0, y0: 0, arcH: 0.08, lx: 0, lz: 0, life: 0, lifeStage: 0, lifeT: 0, lifeWait: 0, joyArmed: false,
+  // ability shape + state: squash (sy, sxz), body stretch (sz, chest), pitch about a pivot (pz), jiggle, hidden-from-mouse flag
+  sy: 1, sxz: 1, sz: 1, chest: 1, pitch: 0, roll: 0, pz: 0, jA: 0, jT: 9, hid: false,
+  ab: -1, gd: 0, gdir: 1, push: 0, vx: 0, vz: 0, spin: 0, iceYaw: 0, dripT: 0, dripS: 0,
+  px: 0, pz2: 0, py: 0, perchYaw: 0, perchOut: 0, climbYaw: 0, climbD: 0, fx: 0, fz: 0 };
+const mouse = { p: new THREE.Vector3(), y: 0, yaw: 0, speed: 0, s: 'pause', t: 0, wait: 1, replan: 0, lx: 0, lz: 0, lost: 0,
+  dist: 9, wi: 0, wn: 0, decoy: -1, hunt: false, sq: 5, sn: 0.5, bumpT: -9 };
+const fx = { liq: 0, eyes: 0, blink: 0, blinkT: 3, blinkS: 1, vig: 0, hb: 0, vigShown: 0, fadeShown: 0, dripT: 4,
+  dim: 0, dimShown: 0, eg: 0, egShown: 0, ei: 0, eiShown: 0 };
+const cam = { phi: 0, d: 0.22, h: 0.06, l: 0.026, dEff: 0.22, px: 0, pz: 0, shake: 0,
+  bphi: 0, bel: 0, R: 0.22, tpO: 0, yo: 0, yoT: 0, po: 0, poT: 0, fpw: 0, fpP: 0, fpPT: 0, fpYo: 0, fpYoT: 0,
+  ex: 0, ey: 0.03, ez: 0, eyaw: 0, as: 0, asPhi: 0, lift: 0, sf: 0, fov: CAM_FOV, near: TP_NEAR, bob: 0 };
+let viewI = 0, T = 0;
+const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), tmpV3 = new THREE.Vector3(), look = new THREE.Vector3();
+const tpPos = new THREE.Vector3(), tpLook = new THREE.Vector3(), fpPos = new THREE.Vector3(), fpLook = new THREE.Vector3();
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), YAX = new THREE.Vector3(0, 1, 0);
+
+// ================= floor height (rugs are a few mm thick) =================
+const HG = 0.02;
+let hgW = 1, hgH = 1, hgrid = new Float32Array(1);
+function buildFloorHeight(rugs) {
+  hgW = Math.ceil((B.maxX - B.minX) / HG) + 1; hgH = Math.ceil((B.maxZ - B.minZ) / HG) + 1;
+  hgrid = new Float32Array(hgW * hgH);
+  if (!rugs || !rugs.geometry) return;
+  const g = rugs.geometry, pos = g.attributes.position, idx = g.index, mw = rugs.matrixWorld;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const n = idx ? idx.count : pos.count;
+  for (let i = 0; i + 2 < n; i += 3) {
+    a.fromBufferAttribute(pos, idx ? idx.getX(i) : i).applyMatrix4(mw);
+    b.fromBufferAttribute(pos, idx ? idx.getX(i + 1) : i + 1).applyMatrix4(mw);
+    c.fromBufferAttribute(pos, idx ? idx.getX(i + 2) : i + 2).applyMatrix4(mw);
+    if (a.y > 0.03 || b.y > 0.03 || c.y > 0.03) continue;
+    const det = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+    if (Math.abs(det) < 1e-10) continue;
+    const x0 = Math.max(0, Math.floor((Math.min(a.x, b.x, c.x) - B.minX) / HG));
+    const x1 = Math.min(hgW - 1, Math.ceil((Math.max(a.x, b.x, c.x) - B.minX) / HG));
+    const z0 = Math.max(0, Math.floor((Math.min(a.z, b.z, c.z) - B.minZ) / HG));
+    const z1 = Math.min(hgH - 1, Math.ceil((Math.max(a.z, b.z, c.z) - B.minZ) / HG));
+    for (let gz = z0; gz <= z1; gz++) for (let gx = x0; gx <= x1; gx++) {
+      const px = B.minX + gx * HG, pz = B.minZ + gz * HG;
+      const l1 = ((b.z - c.z) * (px - c.x) + (c.x - b.x) * (pz - c.z)) / det;
+      const l2 = ((c.z - a.z) * (px - c.x) + (a.x - c.x) * (pz - c.z)) / det;
+      const l3 = 1 - l1 - l2;
+      if (l1 < -0.02 || l2 < -0.02 || l3 < -0.02) continue;
+      const y = l1 * a.y + l2 * b.y + l3 * c.y, k = gz * hgW + gx;
+      if (y > hgrid[k]) hgrid[k] = y;
+    }
+  }
+}
+function floorH(x, z) {
+  const gx = Math.round((x - B.minX) / HG), gz = Math.round((z - B.minZ) / HG);
+  if (gx < 0 || gz < 0 || gx >= hgW || gz >= hgH) return 0;
+  return hgrid[gz * hgW + gx];
+}
+
+// ================= puddle area mask (rasterised from the GlassPuddle mesh, 1 cm cells) =================
+const PM = 0.01;
+let pmask = new Uint8Array(1), pmX0 = 0, pmZ0 = 0, pmW = 0, pmH = 0, pudCX = 0, pudCZ = 0;
+function buildPuddleMask(mesh, rugs) {
+  if (!mesh || !mesh.geometry) return;
+  mesh.updateMatrixWorld(true);
+  const g = mesh.geometry, pos = g.attributes.position, idx = g.index, mw = mesh.matrixWorld;
+  g.computeBoundingBox();
+  const bb = g.boundingBox.clone().applyMatrix4(mw);
+  pmX0 = bb.min.x - PM; pmZ0 = bb.min.z - PM; pmW = Math.ceil((bb.max.x - pmX0) / PM) + 2; pmH = Math.ceil((bb.max.z - pmZ0) / PM) + 2;
+  pudCX = (bb.min.x + bb.max.x) / 2; pudCZ = (bb.min.z + bb.max.z) / 2;
+  pmask = new Uint8Array(pmW * pmH);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const n = idx ? idx.count : pos.count;
+  for (let i = 0; i + 2 < n; i += 3) {
+    a.fromBufferAttribute(pos, idx ? idx.getX(i) : i).applyMatrix4(mw);
+    b.fromBufferAttribute(pos, idx ? idx.getX(i + 1) : i + 1).applyMatrix4(mw);
+    c.fromBufferAttribute(pos, idx ? idx.getX(i + 2) : i + 2).applyMatrix4(mw);
+    const det = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+    if (Math.abs(det) < 1e-12) continue;
+    const x0 = Math.max(0, Math.floor((Math.min(a.x, b.x, c.x) - pmX0) / PM)), x1 = Math.min(pmW - 1, Math.ceil((Math.max(a.x, b.x, c.x) - pmX0) / PM));
+    const z0 = Math.max(0, Math.floor((Math.min(a.z, b.z, c.z) - pmZ0) / PM)), z1 = Math.min(pmH - 1, Math.ceil((Math.max(a.z, b.z, c.z) - pmZ0) / PM));
+    for (let gz = z0; gz <= z1; gz++) for (let gx = x0; gx <= x1; gx++) {
+      const px = pmX0 + (gx + 0.5) * PM, pz = pmZ0 + (gz + 0.5) * PM;
+      const l1 = ((b.z - c.z) * (px - c.x) + (c.x - b.x) * (pz - c.z)) / det;
+      const l2 = ((c.z - a.z) * (px - c.x) + (a.x - c.x) * (pz - c.z)) / det;
+      if (l1 < -0.01 || l2 < -0.01 || 1 - l1 - l2 < -0.01) continue;
+      pmask[gz * pmW + gx] = 1;
+    }
+  }
+  // half of the puddle lies under the front rug: only the visible water (plus a small margin) counts
+  if (!rugs || !rugs.geometry) return;
+  rugs.updateMatrixWorld(true);
+  const rp = rugs.geometry.attributes.position, ri = rugs.geometry.index, rw = rugs.matrixWorld, T = [];
+  const rn = ri ? ri.count : rp.count;
+  for (let i = 0; i + 2 < rn; i += 3) {
+    a.fromBufferAttribute(rp, ri ? ri.getX(i) : i).applyMatrix4(rw);
+    b.fromBufferAttribute(rp, ri ? ri.getX(i + 1) : i + 1).applyMatrix4(rw);
+    c.fromBufferAttribute(rp, ri ? ri.getX(i + 2) : i + 2).applyMatrix4(rw);
+    if (Math.min(a.y, b.y, c.y) < 0.005) continue;   // top faces only
+    if (Math.max(a.x, b.x, c.x) < bb.min.x - 0.05 || Math.min(a.x, b.x, c.x) > bb.max.x + 0.05) continue;
+    if (Math.max(a.z, b.z, c.z) < bb.min.z - 0.05 || Math.min(a.z, b.z, c.z) > bb.max.z + 0.05) continue;
+    T.push(a.x, a.z, b.x, b.z, c.x, c.z);
+  }
+  const inTri = (px, pz) => {
+    for (let k = 0; k < T.length; k += 6) {
+      const ax = T[k], az = T[k + 1], bx = T[k + 2], bz = T[k + 3], cx = T[k + 4], cz = T[k + 5];
+      const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+      if (Math.abs(d) < 1e-12) continue;
+      const l1 = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / d, l2 = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / d;
+      if (l1 >= 0 && l2 >= 0 && l1 + l2 <= 1) return true;
+    }
+    return false;
+  };
+  const MG = 0.006;
+  for (let gz = 0; gz < pmH; gz++) for (let gx = 0; gx < pmW; gx++) {
+    const k = gz * pmW + gx;
+    if (!pmask[k]) continue;
+    const px = pmX0 + (gx + 0.5) * PM, pz = pmZ0 + (gz + 0.5) * PM;
+    if (inTri(px, pz) || inTri(px + MG, pz) || inTri(px - MG, pz) || inTri(px, pz + MG) || inTri(px, pz - MG)) pmask[k] = 0;
+  }
+}
+function inPud(x, z) {
+  const i = Math.floor((x - pmX0) / PM), j = Math.floor((z - pmZ0) / PM);
+  return i >= 0 && j >= 0 && i < pmW && j < pmH && pmask[j * pmW + i] === 1;
+}
+function inPuddle(x, z, r) { return inPud(x, z) && inPud(x + r, z) && inPud(x - r, z) && inPud(x, z + r) && inPud(x, z - r); }
+
+// ================= collision =================
+function collide(p, r) {
+  for (let it = 0; it < 2; it++) {
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i], rx = p.x - b.x, rz = p.z - b.z;
+      if (Math.abs(rx) > b.br + r || Math.abs(rz) > b.br + r) continue;
+      let lx = b.c * rx - b.s * rz, lz = b.s * rx + b.c * rz;
+      const qx = clamp(lx, -b.hw, b.hw), qz = clamp(lz, -b.hd, b.hd);
+      const ddx = lx - qx, ddz = lz - qz, d2 = ddx * ddx + ddz * ddz;
+      if (d2 >= r * r) continue;
+      if (d2 > 1e-12) { const d = Math.sqrt(d2), k = (r - d) / d; lx += ddx * k; lz += ddz * k; }
+      else {
+        const px = b.hw - Math.abs(lx), pz = b.hd - Math.abs(lz);
+        if (px < pz) lx = (lx < 0 ? -1 : 1) * (b.hw + r); else lz = (lz < 0 ? -1 : 1) * (b.hd + r);
+      }
+      p.x = b.x + b.c * lx + b.s * lz; p.z = b.z - b.s * lx + b.c * lz;
+    }
+    for (let i = 0; i < circles.length; i++) {
+      const c = circles[i], dx = p.x - c.x, dz = p.z - c.z, rr = c.r + r, d2 = dx * dx + dz * dz;
+      if (d2 >= rr * rr) continue;
+      const d = Math.sqrt(d2);
+      if (d < 1e-6) { p.x = c.x + rr; continue; }
+      p.x = c.x + dx * rr / d; p.z = c.z + dz * rr / d;
+    }
+    p.x = clamp(p.x, B.minX + r, B.maxX - r); p.z = clamp(p.z, B.minZ + r, B.maxZ - r);
+  }
+}
+// ray (origin a, direction d, not normalised) vs box/circle: entry t in units of d, 0 if origin inside, Infinity if missed
+function rayBox(b, ax, az, dx, dz, pad) {
+  const rx = ax - b.x, rz = az - b.z;
+  const lx = b.c * rx - b.s * rz, lz = b.s * rx + b.c * rz;
+  const ldx = b.c * dx - b.s * dz, ldz = b.s * dx + b.c * dz;
+  const hw = b.hw + pad, hd = b.hd + pad;
+  let t0 = 0, t1 = Infinity;
+  if (Math.abs(ldx) < 1e-9) { if (lx < -hw || lx > hw) return Infinity; }
+  else {
+    let ta = (-hw - lx) / ldx, tb = (hw - lx) / ldx;
+    if (ta > tb) { const q = ta; ta = tb; tb = q; }
+    if (ta > t0) t0 = ta; if (tb < t1) t1 = tb;
+    if (t0 > t1) return Infinity;
+  }
+  if (Math.abs(ldz) < 1e-9) { if (lz < -hd || lz > hd) return Infinity; }
+  else {
+    let ta = (-hd - lz) / ldz, tb = (hd - lz) / ldz;
+    if (ta > tb) { const q = ta; ta = tb; tb = q; }
+    if (ta > t0) t0 = ta; if (tb < t1) t1 = tb;
+    if (t0 > t1) return Infinity;
+  }
+  return t0;
+}
+function rayCircle(c, ax, az, dx, dz, pad) {
+  const fx_ = ax - c.x, fz_ = az - c.z, r = c.r + pad;
+  const A = dx * dx + dz * dz, Bq = 2 * (fx_ * dx + fz_ * dz), Cq = fx_ * fx_ + fz_ * fz_ - r * r;
+  if (Cq <= 0) return 0;
+  const disc = Bq * Bq - 4 * A * Cq;
+  if (disc < 0 || A < 1e-12) return Infinity;
+  const t = (-Bq - Math.sqrt(disc)) / (2 * A);
+  return t >= 0 ? t : Infinity;
+}
+function segBlocked(ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az;
+  for (let i = 0; i < boxes.length; i++) if (rayBox(boxes[i], ax, az, dx, dz, 0) <= 1) return true;
+  for (let i = 0; i < circles.length; i++) {
+    const c = circles[i];
+    if (c.r < LOS_MIN_R || c.glass) continue;
+    if (rayCircle(c, ax, az, dx, dz, 0) <= 1) return true;
+  }
+  return false;
+}
+
+// ================= navigation grid + A* (preallocated, no per-frame garbage) =================
+let GW = 0, GH = 0, GN = 0, blocked, reach, freeCells, freeN = 0;
+let gS, par, stamp, closed, heapI, heapF, heapN = 0, gen = 0, cellPath, tmpPath;
+const wpX = new Float32Array(256), wpZ = new Float32Array(256);
+const SQ2 = Math.SQRT2, NB_DX = [1, -1, 0, 0, 1, 1, -1, -1], NB_DZ = [0, 0, 1, -1, 1, -1, 1, -1], NB_C = [1, 1, 1, 1, SQ2, SQ2, SQ2, SQ2];
+function clearance(x, z) {
+  let d = Math.min(x - B.minX, B.maxX - x, z - B.minZ, B.maxZ - z);
+  for (let i = 0; i < boxes.length; i++) {
+    const b = boxes[i], rx = x - b.x, rz = z - b.z;
+    const lx = b.c * rx - b.s * rz, lz = b.s * rx + b.c * rz;
+    const ex = Math.max(Math.abs(lx) - b.hw, 0), ez = Math.max(Math.abs(lz) - b.hd, 0);
+    d = Math.min(d, Math.hypot(ex, ez));
+  }
+  for (let i = 0; i < circles.length; i++) { const c = circles[i]; d = Math.min(d, Math.hypot(x - c.x, z - c.z) - c.r); }
+  return d;
+}
+const cellCX = c => B.minX + ((c % GW) + 0.5) * GRID;
+const cellCZ = c => B.minZ + (((c / GW) | 0) + 0.5) * GRID;
+function cellAt(x, z) {
+  const i = Math.floor((x - B.minX) / GRID), j = Math.floor((z - B.minZ) / GRID);
+  if (i < 0 || j < 0 || i >= GW || j >= GH) return -1;
+  return j * GW + i;
+}
+function buildGrid() {
+  GW = Math.ceil((B.maxX - B.minX) / GRID); GH = Math.ceil((B.maxZ - B.minZ) / GRID); GN = GW * GH;
+  blocked = new Uint8Array(GN); reach = new Uint8Array(GN);
+  for (let c = 0; c < GN; c++) blocked[c] = clearance(cellCX(c), cellCZ(c)) < INFLATE ? 1 : 0;
+  gS = new Float32Array(GN); par = new Int32Array(GN); stamp = new Uint32Array(GN); closed = new Uint32Array(GN);
+  heapI = new Int32Array(GN * 4); heapF = new Float32Array(GN * 4); cellPath = new Int32Array(GN); tmpPath = new Int32Array(GN);
+  // flood fill from the mouse spawn: wander targets come from this component only
+  let s = cellAt(mouseSpawnX, mouseSpawnZ);
+  if (s < 0 || blocked[s]) { for (let c = 0; c < GN; c++) if (!blocked[c]) { s = c; break; } }
+  const q = tmpPath; let qh = 0, qt = 0;
+  q[qt++] = s; reach[s] = 1;
+  while (qh < qt) {
+    const c = q[qh++], cx = c % GW, cz = (c / GW) | 0;
+    for (let k = 0; k < 4; k++) {
+      const nx = cx + NB_DX[k], nz = cz + NB_DZ[k];
+      if (nx < 0 || nz < 0 || nx >= GW || nz >= GH) continue;
+      const n = nz * GW + nx;
+      if (blocked[n] || reach[n]) continue;
+      reach[n] = 1; q[qt++] = n;
+    }
+  }
+  freeCells = new Int32Array(qt); freeN = qt;
+  for (let i = 0; i < qt; i++) freeCells[i] = q[i];
+}
+function hpush(i, f) {
+  if (heapN >= heapI.length) return;
+  let k = heapN++;
+  while (k > 0) { const p = (k - 1) >> 1; if (heapF[p] <= f) break; heapI[k] = heapI[p]; heapF[k] = heapF[p]; k = p; }
+  heapI[k] = i; heapF[k] = f;
+}
+function hpop() {
+  const top = heapI[0];
+  heapN--;
+  const li = heapI[heapN], lf = heapF[heapN];
+  let k = 0;
+  for (;;) {
+    let c = 2 * k + 1;
+    if (c >= heapN) break;
+    if (c + 1 < heapN && heapF[c + 1] < heapF[c]) c++;
+    if (heapF[c] >= lf) break;
+    heapI[k] = heapI[c]; heapF[k] = heapF[c]; k = c;
+  }
+  heapI[k] = li; heapF[k] = lf;
+  return top;
+}
+function octile(a, b) {
+  const dx = Math.abs((a % GW) - (b % GW)), dz = Math.abs(((a / GW) | 0) - ((b / GW) | 0));
+  return dx > dz ? dx + (SQ2 - 1) * dz : dz + (SQ2 - 1) * dx;
+}
+function astar(s, t) {
+  gen++; heapN = 0;
+  gS[s] = 0; stamp[s] = gen; par[s] = -1; hpush(s, octile(s, t));
+  let it = 0;
+  while (heapN > 0 && it++ < 30000) {
+    const cur = hpop();
+    if (cur === t) break;
+    if (closed[cur] === gen) continue;
+    closed[cur] = gen;
+    const cx = cur % GW, cz = (cur / GW) | 0;
+    for (let k = 0; k < 8; k++) {
+      const nx = cx + NB_DX[k], nz = cz + NB_DZ[k];
+      if (nx < 0 || nz < 0 || nx >= GW || nz >= GH) continue;
+      const n = nz * GW + nx;
+      if (blocked[n] || closed[n] === gen) continue;
+      if (k >= 4 && (blocked[cz * GW + nx] || blocked[nz * GW + cx])) continue;
+      const g = gS[cur] + NB_C[k];
+      if (stamp[n] !== gen || g < gS[n]) { stamp[n] = gen; gS[n] = g; par[n] = cur; hpush(n, g + octile(n, t)); }
+    }
+  }
+  if (stamp[t] !== gen) return 0;
+  let n = 0;
+  for (let c = t; c !== -1; c = par[c]) { if (n >= tmpPath.length) return 0; tmpPath[n++] = c; }
+  for (let i = 0; i < n; i++) cellPath[i] = tmpPath[n - 1 - i];
+  return n;
+}
+function lineFree(ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az, n = Math.ceil(Math.hypot(dx, dz) / (GRID * 0.4));
+  for (let i = 1; i <= n; i++) { const c = cellAt(ax + dx * i / n, az + dz * i / n); if (c < 0 || blocked[c]) return false; }
+  return true;
+}
+function nearestFree(x, z) {
+  const ci = Math.floor((x - B.minX) / GRID), cj = Math.floor((z - B.minZ) / GRID);
+  let best = -1, bd = 1e9;
+  for (let r = 0; r <= 10; r++) {
+    for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) {
+      if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r) continue;
+      if (i < 0 || j < 0 || i >= GW || j >= GH) continue;
+      const c = j * GW + i;
+      if (blocked[c] || !reach[c]) continue;
+      const ddx = cellCX(c) - x, ddz = cellCZ(c) - z, d = ddx * ddx + ddz * ddz;
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (best >= 0) return best;
+  }
+  return -1;
+}
+function planPath(tx, tz) {
+  const m = mouse;
+  let s = cellAt(m.p.x, m.p.z);
+  if (s < 0 || blocked[s] || !reach[s]) s = nearestFree(m.p.x, m.p.z);
+  let t = cellAt(tx, tz), gx = tx, gz = tz;
+  if (t < 0 || blocked[t] || !reach[t]) { t = nearestFree(tx, tz); if (t >= 0) { gx = cellCX(t); gz = cellCZ(t); } }
+  m.wi = 0;
+  if (s < 0 || t < 0) { m.wn = 0; return false; }
+  if (lineFree(m.p.x, m.p.z, gx, gz)) { wpX[0] = gx; wpZ[0] = gz; m.wn = 1; return true; }
+  const n = astar(s, t);
+  if (!n) { m.wn = 0; return false; }
+  let ax = m.p.x, az = m.p.z, wn = 0;
+  for (let k = 1; k < n && wn < 252; k++) {
+    const px = cellCX(cellPath[k]), pz = cellCZ(cellPath[k]);
+    if (!lineFree(ax, az, px, pz)) {
+      const qx = cellCX(cellPath[k - 1]), qz = cellCZ(cellPath[k - 1]);
+      wpX[wn] = qx; wpZ[wn] = qz; wn++; ax = qx; az = qz;
+    }
+  }
+  if (!lineFree(ax, az, gx, gz)) { wpX[wn] = cellCX(cellPath[n - 1]); wpZ[wn] = cellCZ(cellPath[n - 1]); wn++; }
+  wpX[wn] = gx; wpZ[wn] = gz; wn++;
+  m.wn = wn;
+  return true;
+}
+
+// ================= sound helpers (no garbage: small rings of option objects) =================
+const SND_N = 12, sndAt = [], sndOpt = [];
+for (let i = 0; i < SND_N; i++) { sndAt.push({ x: 0, y: 0, z: 0 }); sndOpt.push({ vol: 1, rate: 1, pan: 0, at: null, delay: 0 }); }
+let sndI = 0;
+function snd(name, vol, x, y, z, rate, delay) {   // x undefined -> not positional
+  const o = sndOpt[sndI], a = sndAt[sndI]; sndI = (sndI + 1) % SND_N;
+  o.vol = vol; o.rate = rate || 1; o.pan = 0; o.delay = delay || 0;
+  if (x === undefined) o.at = null; else { a.x = x; a.y = y; a.z = z; o.at = a; }
+  try { return sfx.play(name, o); } catch (e) { return null; }
+}
+const sndCat = (name, vol, rate, delay) => snd(name, vol, cat.p.x, cat.y + 0.02, cat.p.z, rate, delay);
+const sndMouse = (name, vol, rate, delay) => snd(name, vol, mouse.p.x, mouse.y + 0.03, mouse.p.z, rate, delay);
+const loops = { slither: null, ice: null, hum: null };
+const loopPos = { slither: { x: 0, y: 0, z: 0 }, ice: { x: 0, y: 0, z: 0 }, hum: { x: FRIDGE_X - 0.2, y: 0.12, z: -2.15 } };
+function loopOn(key, name, vol) {
+  if (loops[key] || !sfx.unlocked) return loops[key];
+  try { loops[key] = sfx.loop(name, { vol, rate: 1, at: loopPos[key], fade: 0.2 }) || null; } catch (e) { loops[key] = null; }
+  return loops[key];
+}
+function loopOff(key, fade) { const h = loops[key]; if (h) { try { h.stop(fade === undefined ? 0.25 : fade); } catch (e) { /* ignore */ } } loops[key] = null; }
+function loopSet(key, x, y, z, vol, rate) {
+  const h = loops[key]; if (!h) return;
+  const p = loopPos[key]; p.x = x; p.y = y; p.z = z;
+  try { h.setPos(p); if (vol !== undefined) h.setVol(vol, 0.08); if (rate !== undefined) h.setRate(rate); } catch (e) { /* ignore */ }
+}
+let roomAudio = false;
+function startRoomAudio() {
+  if (roomAudio) return; roomAudio = true;
+  try { sfx.ambience(true); } catch (e) { /* ignore */ }
+  loopOn('hum', 'fridgeHum', 0.55);
+}
+const lisPos = { x: 0, y: 0, z: 0 }, lisFwd = { x: 0, z: -1 };
+// footfalls from the animation phase: fires when the clip's phase crosses one of the contact phases
+const stepSt = { catW: -1, catR: -1, mouseW: -1, mouseR: -1 };
+function crossedPhase(p0, p1, x, fwd) {
+  if (p0 < 0) return false;
+  if (fwd) return p1 >= p0 ? (x > p0 && x <= p1) : (x > p0 || x <= p1);
+  return p1 <= p0 ? (x < p0 && x >= p1) : (x < p0 || x >= p1);
+}
+function footsteps(anim, key, e, phases, fn, vol) {
+  if (!e.on || e.a.weight < 0.45) { stepSt[key] = -1; return; }
+  const ph = ((e.a.time / e.dur) % 1 + 1) % 1, p0 = stepSt[key], fwd = e.a.timeScale >= 0;
+  stepSt[key] = ph;
+  for (let i = 0; i < phases.length; i++) if (crossedPhase(p0, ph, phases[i], fwd)) fn(vol * (i ? 0.85 : 1));
+}
+const catStep = v => sndCat('pawJelly', v, 0.95 + Math.random() * 0.1);
+const mouseStep = v => sndMouse('mouseStep', v);
+
+// ================= ability data (built from the constants above + colliders + kitchen meshes) =================
+const tunnels = [], mouths = [], legs = [], perches = [];
+const tp = { x: 0, z: 0, nx: 0, nz: 1 };   // tunnel point scratch
+function buildAbilityData(C) {
+  for (let t = 0; t < TUNNEL_PTS.length; t++) {
+    const P = TUNNEL_PTS[t], n = P.length / 2, px = new Float32Array(n), pz = new Float32Array(n), cum = new Float32Array(n);
+    const snx = new Float32Array(n), snz = new Float32Array(n);
+    for (let i = 0; i < n; i++) { px[i] = P[2 * i]; pz[i] = P[2 * i + 1]; if (i) cum[i] = cum[i - 1] + Math.hypot(px[i] - px[i - 1], pz[i] - pz[i - 1]); }
+    for (let i = 0; i + 1 < n; i++) {   // segment normal that points into the room
+      const dx = px[i + 1] - px[i], dz = pz[i + 1] - pz[i], L = Math.hypot(dx, dz) || 1;
+      let nx = -dz / L, nz = dx / L;
+      if (nx * (0 - (px[i] + px[i + 1]) / 2) + nz * (0 - (pz[i] + pz[i + 1]) / 2) < 0) { nx = -nx; nz = -nz; }
+      snx[i] = nx; snz[i] = nz;
+    }
+    tunnels.push({ px, pz, cum, n, len: cum[n - 1], snx, snz });
+    const N = TUNNEL_N[t];
+    for (let e = 0; e < 2; e++) {
+      const i = e ? n - 1 : 0, nx = N[2 * e], nz = N[2 * e + 1];
+      const m = { x: px[i], z: pz[i], nx, nz, sx: px[i] + nx * GAP_STAND, sz: pz[i] + nz * GAP_STAND, ti: t, end: e };
+      tmpV.set(m.sx, 0, m.sz); collide(tmpV, CAT_R); m.sx = tmpV.x; m.sz = tmpV.z;
+      mouths.push(m);
+    }
+  }
+  // stool legs (collider circles) and perch candidates on the rungs next to each leg
+  for (const c of C.circles) if (/^stool\d+Leg\d+$/.test(c.name)) legs.push({ x: c.x, z: c.z });
+  for (let r = 0; r < STOOL_RUNGS.length; r++) {
+    const R = STOOL_RUNGS[r];
+    for (let e = 0; e < 2; e++) {
+      const jx = e ? R[2] : R[0], jz = e ? R[3] : R[1], ox = e ? R[0] : R[2], oz = e ? R[1] : R[3];
+      let best = -1, bd = 1e9;
+      for (let l = 0; l < legs.length; l++) { const d = Math.hypot(legs[l].x - jx, legs[l].z - jz); if (d < bd) { bd = d; best = l; } }
+      if (best < 0 || bd > 0.06) continue;
+      const ux = (ox - jx), uz = (oz - jz), L = Math.hypot(ux, uz);
+      perches.push({ leg: best, x: jx + ux * 0.26, z: jz + uz * 0.26, ux: ux / L, uz: uz / L });
+    }
+  }
+}
+function tunnelPoint(t, d) {
+  const T_ = tunnels[t]; d = clamp(d, 0, T_.len);
+  let i = 0;
+  while (i < T_.n - 2 && T_.cum[i + 1] < d) i++;
+  const L = T_.cum[i + 1] - T_.cum[i], u = L > 0 ? (d - T_.cum[i]) / L : 0;
+  tp.x = T_.px[i] + (T_.px[i + 1] - T_.px[i]) * u; tp.z = T_.pz[i] + (T_.pz[i + 1] - T_.pz[i]) * u;
+  tp.nx = T_.snx[i]; tp.nz = T_.snz[i];
+  return tp;
+}
+
+// ================= ability meshes =================
+let blob, peyes, peyeMat, ice, iceMat, blobs, blobEyes, blobShs, mkPts, slots, fxPts, uFxScale, uMkTime;
+const uIceA = { value: 1 };
+const bl = { on: false, x: 0, y: 0, z: 0, r: 0, h: PUD_H, sx: 1, sz: 1, rot: 0 };                           // liquid blob
+const pe = { a: 0, x: 0, y: 0, z: 0, w: 0.026, h: 0.013, rot: 0, bill: true, self: true, tilt: -0.15 };   // small eyes (puddle / tunnel)
+const ic = { on: false, s: 1, a: 1, rot: 0 };                                                              // ice cube
+const BL_N = 4;   // split: blob 0 = the player, 1..3 decoys
+const sb = [];
+for (let i = 0; i < BL_N; i++) sb.push({ alive: false, x: 0, z: 0, y: 0, vy: 0, vx: 0, vz: 0, h: 0, sp: 0, life: 0, ph: Math.random() * 6, s: 1, mv: 0 });
+
+function makeLiquidBlobGeo() {   // low wobbly dome, unit radius / height
+  const SEG = 30, RING = 6, pos = [], idx = [];
+  pos.push(0, 1, 0);
+  for (let r = 1; r <= RING; r++) {
+    const rho = r / RING, y = Math.pow(Math.max(0, 1 - rho * rho), 0.55);
+    for (let s = 0; s < SEG; s++) {
+      const a = s / SEG * Math.PI * 2, w = 1 + 0.08 * Math.sin(3 * a + 0.6) + 0.05 * Math.sin(5 * a + 2.1) + 0.03 * Math.sin(8 * a + 1.3);
+      pos.push(Math.cos(a) * rho * w, y, Math.sin(a) * rho * w);
+    }
+  }
+  for (let s = 0; s < SEG; s++) idx.push(0, 1 + (s + 1) % SEG, 1 + s);
+  for (let r = 1; r < RING; r++) {
+    const a0 = 1 + (r - 1) * SEG, a1 = 1 + r * SEG;
+    for (let s = 0; s < SEG; s++) {
+      const s1 = (s + 1) % SEG;
+      idx.push(a0 + s, a0 + s1, a1 + s1, a0 + s, a1 + s1, a1 + s);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+function makeMiniCatGeo() {   // split blob: a jelly drop with two ear nubs and a tail bead, unit radius
+  const body = new THREE.SphereGeometry(1, 16, 12); body.scale(1, 0.86, 1.08); body.translate(0, 0.86, 0);
+  const eL = new THREE.ConeGeometry(0.36, 0.66, 10); eL.rotateZ(0.42); eL.translate(-0.52, 1.6, 0.05);
+  const eR = new THREE.ConeGeometry(0.36, 0.66, 10); eR.rotateZ(-0.42); eR.translate(0.52, 1.6, 0.05);
+  const tl = new THREE.SphereGeometry(0.3, 10, 8); tl.translate(0, 1.15, -1.05);
+  const g = mergeGeometries([body, eL, eR, tl]);
+  [body, eL, eR, tl].forEach(x => x.dispose());
+  return g;
+}
+const PT_VS = `
+attribute float aSize; attribute float aAlpha; attribute float aKind; attribute vec3 aCol;
+uniform float uScale; varying float vA; varying float vK; varying vec3 vC;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(aSize * uScale / max(-mv.z, 0.002), 1.0, 160.0);
+  vA = aAlpha; vK = aKind; vC = aCol;
+}`;
+const PT_FS = `
+varying float vA; varying float vK; varying vec3 vC;
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p);
+  if (r2 > 1.0) discard;
+  if (vK < 0.5) { float a = (1.0 - r2); a *= a * vA; gl_FragColor = vec4(vC * a, a); }            // soft puff (premultiplied)
+  else if (vK < 1.5) {                                                                              // droplet: dark core, rim, highlight
+    float hl = 1.0 - smoothstep(0.0, 0.32, length(p - vec2(-0.32, -0.34)));
+    float rim = smoothstep(0.45, 0.95, r2);
+    vec3 c = vC + vec3(0.62, 0.36, 0.14) * rim * 0.6 + vec3(1.0) * hl * 0.85;
+    float a = (1.0 - smoothstep(0.82, 1.0, r2)) * vA; gl_FragColor = vec4(c * a, a);
+  } else {                                                                                          // sparkle (additive)
+    float core = max(0.0, 1.0 - r2 * 2.2);
+    float star = max(0.0, 1.0 - abs(p.x) * 7.0) * max(0.0, 1.0 - abs(p.y)) + max(0.0, 1.0 - abs(p.y) * 7.0) * max(0.0, 1.0 - abs(p.x));
+    float v = (core * core * 0.7 + star * 0.75) * vA; gl_FragColor = vec4(vC * v, 0.0);
+  }
+}`;
+const MK_VS = `
+attribute float aSize; attribute float aKind; attribute float aPhase;
+uniform float uScale; uniform float uTime; varying float vA; varying float vK;
+void main() {
+  vec3 p = position; float a;
+  if (aKind < 0.5) {   // glint: faint, flashing every few seconds
+    float c = fract(uTime * 0.23 + aPhase);
+    a = 0.22 + 0.78 * smoothstep(0.0, 0.05, c) * (1.0 - smoothstep(0.05, 0.22, c));
+  } else {             // cold mist creeping out of the fridge grille along the floor
+    float c = fract(uTime * 0.2 + aPhase);
+    p += vec3(sin(aPhase * 37.0 + uTime * 0.6) * 0.012, c * 0.016, c * 0.09);
+    a = smoothstep(0.0, 0.2, c) * (1.0 - smoothstep(0.5, 1.0, c)) * 0.5;
+  }
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float s = aKind < 0.5 ? aSize * (0.75 + 0.5 * a) : aSize * (0.6 + 1.1 * fract(uTime * 0.2 + aPhase));
+  gl_PointSize = clamp(s * uScale / max(-mv.z, 0.002), 1.0, 120.0);
+  vA = a; vK = aKind;
+}`;
+const MK_FS = `
+varying float vA; varying float vK;
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p);
+  if (r2 > 1.0) discard;
+  if (vK < 0.5) {
+    float core = max(0.0, 1.0 - r2 * 2.5);
+    float star = max(0.0, 1.0 - abs(p.x) * 8.0) * max(0.0, 1.0 - abs(p.y)) + max(0.0, 1.0 - abs(p.y) * 8.0) * max(0.0, 1.0 - abs(p.x));
+    float v = (core * core * 0.8 + star * 0.7) * vA; gl_FragColor = vec4(vec3(1.0, 0.93, 0.78) * v, 0.0);
+  } else { float a = (1.0 - r2); a *= a * vA; gl_FragColor = vec4(vec3(0.9, 0.96, 1.0) * a, a); }
+}`;
+function ptMaterial(vs, fs, uniforms) {
+  return new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation });
+}
+// particle pool (mist, droplets, sparkles), CPU-updated, one draw call
+const PN = 96;
+const pP = new Float32Array(PN * 3), pC = new Float32Array(PN * 3), pAl = new Float32Array(PN), pSz = new Float32Array(PN), pK = new Float32Array(PN);
+const pV = new Float32Array(PN * 3), pLife = new Float32Array(PN), pAge = new Float32Array(PN), pG = new Float32Array(PN), pA0 = new Float32Array(PN), pS0 = new Float32Array(PN), pS1 = new Float32Array(PN), pDr = new Float32Array(PN);
+let pNext = 0, pLive = 0;
+function emit(k, x, y, z, vx, vy, vz, s0, s1, life, r, g, b, a, grav, drag) {
+  const i = pNext; pNext = (pNext + 1) % PN;
+  pP[i * 3] = x; pP[i * 3 + 1] = y; pP[i * 3 + 2] = z; pV[i * 3] = vx; pV[i * 3 + 1] = vy; pV[i * 3 + 2] = vz;
+  pC[i * 3] = r; pC[i * 3 + 1] = g; pC[i * 3 + 2] = b; pK[i] = k; pA0[i] = a; pAl[i] = a; pS0[i] = s0; pS1[i] = s1; pSz[i] = s0;
+  pLife[i] = life; pAge[i] = 0; pG[i] = grav; pDr[i] = drag || 0;
+}
+function emitDrops(x, y, z, n, spd, up, r, g, b, size) {   // little jelly / water droplets flung out
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = spd * (0.4 + Math.random() * 0.8);
+    emit(1, x, y, z, Math.cos(a) * s, up * (0.5 + Math.random()), Math.sin(a) * s, size * (0.7 + Math.random() * 0.6), size * 0.6, 0.5 + Math.random() * 0.4, r, g, b, 1, 2.6, 0.5);
+  }
+}
+function updateParticles(dt) {
+  let live = 0;
+  for (let i = 0; i < PN; i++) {
+    if (pLife[i] <= 0) continue;
+    pAge[i] += dt;
+    if (pAge[i] >= pLife[i]) { pLife[i] = 0; pAl[i] = 0; continue; }
+    live++;
+    const j = i * 3, dk = 1 - Math.min(1, pDr[i] * dt);
+    pV[j + 1] -= pG[i] * dt; pV[j] *= dk; pV[j + 1] *= pK[i] === 0 ? dk : 1; pV[j + 2] *= dk;
+    pP[j] += pV[j] * dt; pP[j + 1] += pV[j + 1] * dt; pP[j + 2] += pV[j + 2] * dt;
+    if (pK[i] === 1 && pP[j + 1] < 0.0012) { pP[j + 1] = 0.0012; pV[j + 1] *= -0.25; pV[j] *= 0.5; pV[j + 2] *= 0.5; }
+    const u = pAge[i] / pLife[i];
+    pAl[i] = pA0[i] * (pK[i] === 0 ? Math.min(1, u * 6) * (1 - u) : 1 - u * u);
+    pSz[i] = pS0[i] + (pS1[i] - pS0[i]) * u;
+  }
+  pLive = live;
+  fxPts.visible = live > 0;
+  if (live > 0) {
+    const g = fxPts.geometry;
+    g.attributes.position.needsUpdate = true; g.attributes.aAlpha.needsUpdate = true; g.attributes.aSize.needsUpdate = true;
+    g.attributes.aCol.needsUpdate = true; g.attributes.aKind.needsUpdate = true;
+  }
+}
+function clearParticles() { for (let i = 0; i < PN; i++) { pLife[i] = 0; pAl[i] = 0; } if (fxPts) fxPts.visible = false; }
+
+function pushQuad(P, U, I, cx, cz, nx, nz, hw, y0, y1, u0, u1) {   // vertical quad facing (nx, nz)
+  const tx = nz, tz = -nx, b = P.length / 3;
+  P.push(cx - tx * hw, y0, cz - tz * hw, cx + tx * hw, y0, cz + tz * hw, cx + tx * hw, y1, cz + tz * hw, cx - tx * hw, y1, cz - tz * hw);
+  U.push(u0, 0, u1, 0, u1, 1, u0, 1);
+  I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+}
+function buildAbilityMeshes(liqMat) {
+  // --- spot markers: dark gap at the foot of the plinths + arched mouths (one mesh)
+  const P = [], U = [], I = [];
+  for (const L of GAP_LINES) pushQuad(P, U, I, L[0], L[1], L[2], L[3], L[4], 0, 0.0075, 0.02, 0.48);
+  for (const m of mouths) pushQuad(P, U, I, m.x + m.nx * 0.0006, m.z + m.nz * 0.0006, m.nx, m.nz, 0.038, 0, 0.02, 0.52, 0.98);
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); sg.setIndex(I);
+  slots = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: makeSlotTex(), transparent: true, depthWrite: false, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  slots.renderOrder = 1; slots.matrixAutoUpdate = false; scene.add(slots);
+  // --- glints (mouths, puddle, rungs) and cold mist at the fridge grille (one Points, animated in the shader)
+  const mp = [], ms = [], mk = [], mph = [];
+  const addM = (x, y, z, s, k) => { mp.push(x, y, z); ms.push(s); mk.push(k); mph.push(Math.random()); };
+  for (const m of mouths) addM(m.x + m.nx * 0.006, 0.017, m.z + m.nz * 0.006, 0.006, 0);
+  const pg = [[-1.27, -0.075], [-1.215, 0.0], [-1.295, 0.0], [-1.25, 0.045]];
+  for (const q of pg) if (inPuddle(q[0], q[1], 0.01)) addM(q[0], 0.0035, q[1], 0.005, 0);
+  addM(0.4672, 0.2345, -1.7184, 0.0065, 0); addM(1.2267, 0.2345, -1.8162, 0.0065, 0);   // rung tops facing the room
+  for (let i = 0; i < 6; i++) addM(-1.605 + i * 0.022, 0.006, -2.058, 0.028, 1);
+  addM(FRIDGE_X + 0.03, 0.013, -2.026, 0.005, 0);
+  const mg = new THREE.BufferGeometry();
+  mg.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3)); mg.setAttribute('aSize', new THREE.Float32BufferAttribute(ms, 1));
+  mg.setAttribute('aKind', new THREE.Float32BufferAttribute(mk, 1)); mg.setAttribute('aPhase', new THREE.Float32BufferAttribute(mph, 1));
+  uFxScale = { value: 600 }; uMkTime = { value: 0 };
+  mkPts = new THREE.Points(mg, ptMaterial(MK_VS, MK_FS, { uScale: uFxScale, uTime: uMkTime }));
+  mkPts.frustumCulled = false; mkPts.renderOrder = 4; scene.add(mkPts);
+  // --- particle pool
+  const fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.BufferAttribute(pP, 3).setUsage(THREE.DynamicDrawUsage));
+  fg.setAttribute('aCol', new THREE.BufferAttribute(pC, 3).setUsage(THREE.DynamicDrawUsage));
+  fg.setAttribute('aAlpha', new THREE.BufferAttribute(pAl, 1).setUsage(THREE.DynamicDrawUsage));
+  fg.setAttribute('aSize', new THREE.BufferAttribute(pSz, 1).setUsage(THREE.DynamicDrawUsage));
+  fg.setAttribute('aKind', new THREE.BufferAttribute(pK, 1).setUsage(THREE.DynamicDrawUsage));
+  fxPts = new THREE.Points(fg, ptMaterial(PT_VS, PT_FS, { uScale: uFxScale }));
+  fxPts.frustumCulled = false; fxPts.renderOrder = 5; fxPts.visible = false; scene.add(fxPts);
+  // --- liquid cat blob (puddle, gap, fridge) and its small eyes
+  // flat and seen at grazing angles, so tame the fresnel reflection or it reads as a silver puddle, not a black cat
+  const blobMat = liqMat.clone(); blobMat.onBeforeCompile = liqMat.onBeforeCompile;
+  blobMat.clearcoat = 0.3; blobMat.specularIntensity = 0.45; blobMat.envMapIntensity = 0.09; blobMat.roughness = 0.16;
+  blob = new THREE.Mesh(makeLiquidBlobGeo(), blobMat); blob.visible = false; blob.frustumCulled = false; scene.add(blob);
+  peyeMat = new THREE.MeshBasicMaterial({ map: eyeMat.map, transparent: true, alphaTest: 0.04, depthWrite: true, toneMapped: false, opacity: 0 });
+  peyes = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), peyeMat); peyes.rotation.order = 'YXZ'; peyes.renderOrder = 2;
+  peyes.visible = false; peyes.frustumCulled = false; scene.add(peyes);
+  // --- ice cube (rounded, frosted, fresnel edges; the cat stays visible inside)
+  iceMat = new THREE.MeshStandardMaterial({ color: 0xd8efff, roughness: 0.12, metalness: 0, transparent: true, depthWrite: false,
+    side: THREE.DoubleSide, envMapIntensity: 1.7, map: makeFrostTex() });
+  iceMat.onBeforeCompile = sh => {
+    sh.uniforms.uIceA = uIceA;
+    sh.fragmentShader = 'uniform float uIceA;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+    {
+      float nv = abs(dot(normal, normalize(vViewPosition)));
+      float fr = pow(1.0 - nv, 2.2);
+      float frost = texture2D(map, vMapUv).a;
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.93, 0.98, 1.0), clamp(fr * 0.55 + frost * 0.35, 0.0, 1.0));
+      gl_FragColor.a = clamp((0.16 + 0.62 * fr + frost * 0.3) * uIceA, 0.0, 0.94);
+    }`);
+  };
+  iceMat.customProgramCacheKey = () => 'iceCube1';
+  ice = new THREE.Mesh(new RoundedBoxGeometry(ICE_HALF * 2, ICE_HALF * 2, ICE_HALF * 2, 3, 0.011), iceMat);
+  ice.renderOrder = 4; ice.visible = false; scene.add(ice);
+  // --- split: four mini jelly cats (instanced), their eyes and soft shadows
+  blobs = new THREE.InstancedMesh(makeMiniCatGeo(), jelly, BL_N); blobs.frustumCulled = false; blobs.visible = false;
+  blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(blobs);
+  const bem = new THREE.MeshBasicMaterial({ map: eyeMat.map, transparent: true, alphaTest: 0.3, depthWrite: true, toneMapped: false });
+  blobEyes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.5), bem, BL_N); blobEyes.frustumCulled = false; blobEyes.visible = false;
+  blobEyes.instanceMatrix.setUsage(THREE.DynamicDrawUsage); blobEyes.renderOrder = 2; scene.add(blobEyes);
+  const shg = new THREE.PlaneGeometry(1, 1); shg.rotateX(-Math.PI / 2);
+  blobShs = new THREE.InstancedMesh(shg, new THREE.MeshBasicMaterial({ map: shCat.material.map, color: 0x000000, transparent: true, opacity: 0.45,
+    depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), BL_N);
+  blobShs.frustumCulled = false; blobShs.visible = false; blobShs.renderOrder = 1; blobShs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(blobShs);
+}
+
+// ================= build scene from loaded assets =================
+let kitchenRoot = null, cupObj = null;
+function build(C, kg, cg, mg) {
+  B = C.bounds;
+  for (const b of C.boxes) {
+    const r = b.rotY || 0;   // radians, same sense as three.js rotation.y (checked against work/kitchen/colliders_top.png)
+    boxes.push({ x: b.x, z: b.z, hw: b.w / 2, hd: b.d / 2, c: Math.cos(r), s: Math.sin(r), br: Math.hypot(b.w, b.d) / 2 });
+  }
+  for (const c of C.circles) circles.push({ x: c.x, z: c.z, r: c.r, glass: false });
+  const P = C.points;
+  glassX = P.glass[0]; glassZ = P.glass[1];
+  circles.push({ x: glassX, z: glassZ, r: GLASS_R, glass: true });
+  catSpawnX = P.catSpawn[0]; catSpawnZ = P.catSpawn[1];
+  mouseSpawnX = P.mouseSpawn[0]; mouseSpawnZ = P.mouseSpawn[1];
+  phi0 = Math.atan2(P.camRefTarget[2] - P.camRefPos[2], P.camRefTarget[0] - P.camRefPos[0]);
+
+  // kitchen: baked light -> unlit
+  const kitchen = kitchenRoot = kg.scene;
+  const cupMat = glassMat(0.05, 0.6, 0.8), winMat = glassMat(0.015, 0.2, 0.35), puddleMat = glassMat(0.06, 0.3, 0.45);
+  kitchen.traverse(o => {
+    if (!o.isMesh) return;
+    const n = o.name;
+    if (n.startsWith('Glass')) {
+      o.material = (n === 'GlassCup' || n === 'GlassVase') ? cupMat : n === 'GlassPuddle' ? puddleMat : winMat;
+      o.renderOrder = 3;
+    } else {
+      const old = o.material, map = old.map;
+      if (map) { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso; }
+      o.material = new THREE.MeshBasicMaterial({ map, side: old.side, toneMapped: false });
+      if (!map) o.material.color.copy(old.color);
+      old.dispose();
+    }
+  });
+  kitchen.updateMatrixWorld(true);
+  kitchen.traverse(o => { o.matrixAutoUpdate = false; });
+  cupObj = kitchen.getObjectByName('GlassCup');
+  scene.add(kitchen);
+  buildFloorHeight(kitchen.getObjectByName('Rugs'));
+  buildPuddleMask(kitchen.getObjectByName('GlassPuddle'), kitchen.getObjectByName('Rugs'));
+  buildGrid();
+
+  // cat
+  catRoot = new THREE.Group(); catRoot.rotation.order = 'YXZ';
+  catModel = cg.scene; catModel.scale.setScalar(CAT_SCALE);
+  catRoot.add(catModel); scene.add(catRoot);
+  catModel.traverse(o => {
+    if (!o.isMesh) return;
+    o.frustumCulled = false;
+    if (o.material.name === 'CatJelly' || o.name === 'CatBody') o.material = jelly;
+    else {
+      const m = o.material;
+      if (m.emissive) { m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.75; }
+      m.envMapIntensity = 0.8;
+    }
+  });
+  catAnim = new AnimSet(catModel, cg.animations, ['Jump', 'Dive', 'Sit', 'LieDown', 'LookUp', 'Stretch', 'CurledUp', 'Shrink']);
+  const head = catModel.getObjectByName('head');
+  eyeAnchor = new THREE.Object3D(); eyeAnchor.position.set(0, 0.03, 0.14);   // head-local (authored units): just in front of the eyes
+  (head || catModel).add(eyeAnchor);
+  chestBone = catModel.getObjectByName('chest');
+  if (chestBone) chestRestY = chestBone.position.y;
+
+  // mouse
+  mouseRoot = new THREE.Group(); const mm = mg.scene; mm.scale.setScalar(MOUSE_SCALE);
+  mouseRoot.add(mm); scene.add(mouseRoot);
+  mm.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+  mouseAnim = new AnimSet(mm, mg.animations, ['Lunge']);
+
+  // jelly liquid + eyes inside the glass
+  const lg = new THREE.CylinderGeometry(0.0287, 0.0268, 1, 28, 1); lg.translate(0, 0.5, 0);
+  const liqMat = jelly.clone(); liqMat.onBeforeCompile = jelly.onBeforeCompile; liqMat.envMapIntensity = 0.18; liqMat.color.setHex(0x040203);   // same program, darker: reads black, not grey-brown
+  liquid = new THREE.Mesh(lg, liqMat); liquid.position.set(glassX, LIQ_BASE, glassZ); liquid.scale.y = 0.001;
+  liquid.visible = false; scene.add(liquid);
+  const eg = new THREE.CylinderGeometry(EYE_R, EYE_R, EYE_H, 12, 1, true, -EYE_W / EYE_R / 2, EYE_W / EYE_R);
+  eyeMat = new THREE.MeshBasicMaterial({ map: makeEyeTex(), transparent: true, alphaTest: 0.04, depthWrite: true, toneMapped: false, opacity: 0 });
+  eyes = new THREE.Mesh(eg, eyeMat); eyes.position.set(glassX, EYE_Y, glassZ); eyes.renderOrder = 2;
+  eyes.visible = false; scene.add(eyes);
+
+  // soft blob shadows
+  const blobTex = makeBlobTex();
+  const blobSh = (w, l, op) => {
+    const g = new THREE.PlaneGeometry(w, l); g.rotateX(-Math.PI / 2);
+    const m = new THREE.MeshBasicMaterial({ map: blobTex, color: 0x000000, transparent: true, opacity: op, depthWrite: false,
+      toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const s = new THREE.Mesh(g, m); s.renderOrder = 1; scene.add(s); return s;
+  };
+  shCat = blobSh(0.05, 0.075, 0.55);
+  shMouse = blobSh(0.085, 0.15, 0.5);
+  const shG = blobSh(0.105, 0.105, 0.42); shG.position.set(glassX, floorH(glassX, glassZ) + 0.0012, glassZ);
+
+  buildAbilityData(C);
+  buildAbilityMeshes(liqMat);
+}
+
+// ================= reset / respawn =================
+function resetAbilities() {
+  bl.on = false; pe.a = 0; ic.on = false;
+  for (let i = 0; i < BL_N; i++) sb[i].alive = false;
+  loopOff('slither', 0.1); loopOff('ice', 0.1);
+  clearParticles();
+  cat.sy = cat.sxz = cat.sz = cat.chest = 1; cat.pitch = cat.roll = cat.pz = 0; cat.jA = 0; cat.hid = false; cat.ab = -1;
+  cat.vx = cat.vz = 0; cat.back = false;
+  mouse.decoy = -1; S.splitCd = 0; spot.kind = 0; spot.i = -1;
+  if (catModel) catModel.position.set(0, 0, 0);
+  if (chestBone) chestBone.position.y = chestRestY;
+  fx.dim = fx.eg = fx.ei = 0;
+}
+function resetWorld() {
+  resetAbilities();
+  cat.p.set(catSpawnX, 0, catSpawnZ);
+  cat.yaw = cat.tYaw = Math.atan2(Math.cos(phi0), Math.sin(phi0));   // facing away from the back-view camera
+  cat.dx = Math.sin(cat.yaw); cat.dz = Math.cos(cat.yaw);
+  cat.speed = 0; cat.s = 'free'; cat.vis = true; cat.k = 1; cat.t = 0; cat.ev = 0;
+  cat.y = floorH(cat.p.x, cat.p.z); cat.life = 0; cat.lifeStage = 0;
+  catRoot.rotation.set(0, cat.yaw, 0);
+  catAnim.snap('Idle');
+  fx.liq = 0; fx.eyes = 0;
+  mouse.p.set(mouseSpawnX, 0, mouseSpawnZ); mouse.y = floorH(mouse.p.x, mouse.p.z);
+  mouse.yaw = Math.atan2(cat.p.x - mouse.p.x, cat.p.z - mouse.p.z) + Math.PI;
+  mouse.speed = 0; mouse.s = 'pause'; mouse.t = 0; mouse.wait = 1.2; mouse.wn = mouse.wi = 0; mouse.lost = 0; mouse.hunt = false;
+  mouseAnim.snap('Sniff');
+  S.grace = GRACE;
+  applyTransforms();
+  updateCamera(0, true);
+}
+function triggerCaught() {
+  S.state = 'caught'; S.ct = 0; S.respawned = false; cam.shake = 0.4; cat.speed = 0;
+  sndMouse('chomp', 1); snd('caught', 0.9);
+}
+function updateCaught(dt) {
+  S.ct += dt;
+  if (S.ct < 0.6) S.fade = smooth(0.12, 0.5, S.ct);
+  else {
+    if (!S.respawned) { S.respawned = true; resetWorld(); snd('respawn', 0.8); }
+    S.fade = 1 - smooth(0.65, 1.15, S.ct);
+    if (S.ct > 1.15) { S.state = 'play'; S.fade = 0; }
+  }
+}
+function resetKey() {
+  if (S.state === 'caught') return;
+  cam.yoT = cam.poT = cam.fpPT = cam.fpYoT = 0;
+  resetWorld(); S.state = 'play'; S.fade = 0;
+  snd('respawn', 0.6);
+}
+
+// ================= input =================
+const K = { f: 0, b: 0, l: 0, r: 0 };
+let shiftDown = false;
+const CODE = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
+const KEYN = { arrowup: 'f', w: 'f', arrowdown: 'b', s: 'b', arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r' };
+const inp = { on: false, x: 0, z: 0, run: false, joy: false, turn: 0, fwd: 0, back: false };
+function clearInput() { K.f = K.b = K.l = K.r = 0; shiftDown = false; }
+addEventListener('keydown', e => {
+  if (!JC.started) return;
+  const code = e.code || '', key = (e.key || '').toLowerCase();
+  if (e.shiftKey) shiftDown = true;
+  const dir = CODE[code] || KEYN[key];
+  if (dir) { e.preventDefault(); K[dir] = 1; return; }
+  if (code === 'ShiftLeft' || code === 'ShiftRight' || key === 'shift') { shiftDown = true; return; }
+  if (code === 'Space' || key === ' ') e.preventDefault();
+  if (e.repeat) return;
+  if (code === 'Space' || key === ' ') doAbility(cat.s === 'hidden' ? 'glassOut' : 'glassIn');
+  else if (code === 'KeyE' || key === 'e') doAbility('gap');
+  else if (code === 'KeyQ' || key === 'q') doAbility(cat.s === 'puddle' ? 'puddleOut' : 'puddleIn');
+  else if (code === 'KeyX' || key === 'x') doAbility('ice');
+  else if (code === 'KeyF' || key === 'f') doAbility('split');
+  else if (code === 'KeyC' || key === 'c') doAbility(cat.s === 'perch' ? 'perchOut' : 'stretch');
+  else if (code === 'KeyP' || key === 'p') { e.preventDefault(); cycleView(); }
+  else if (code === 'KeyR' || key === 'r') { e.preventDefault(); resetKey(); }
+});
+addEventListener('keyup', e => {
+  const code = e.code || '', key = (e.key || '').toLowerCase();
+  const dir = CODE[code] || KEYN[key];
+  if (dir) K[dir] = 0;
+  if (code === 'ShiftLeft' || code === 'ShiftRight' || key === 'shift') shiftDown = false;
+});
+addEventListener('blur', clearInput);
+
+const joy = $('joy'), knob = $('knob');
+let jid = null, joyX = 0, joyY = 0, joyMag = 0;
+function setKnob(dx, dy) { knob.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)'; }
+function joyMove(e) {
+  const r = joy.getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const m = Math.hypot(dx, dy);
+  if (m > JOY_R) { dx *= JOY_R / m; dy *= JOY_R / m; }
+  setKnob(dx, dy);
+  joyX = dx / JOY_R; joyY = dy / JOY_R; joyMag = Math.min(1, m / JOY_R);
+}
+joy.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  if (!JC.started) return;
+  jid = e.pointerId;
+  try { joy.setPointerCapture(jid); } catch (_) {}
+  joyMove(e);
+});
+joy.addEventListener('pointermove', e => { if (e.pointerId === jid) joyMove(e); });
+const joyEnd = e => { if (e.pointerId !== jid) return; jid = null; joyX = joyY = joyMag = 0; setKnob(0, 0); };
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => joy.addEventListener(ev, joyEnd));
+
+// drag to look (per pointer, so one finger can hold the joystick while another drags); a short tap still taps the glass
+const drags = [];
+for (let i = 0; i < 5; i++) drags.push({ id: -1, x0: 0, y0: 0, lx: 0, ly: 0, drag: false });
+function dragRec(id) { for (let i = 0; i < drags.length; i++) if (drags[i].id === id) return drags[i]; return null; }
+function anyDragging() { for (let i = 0; i < drags.length; i++) if (drags[i].id !== -1 && drags[i].drag) return true; return false; }
+canvas.addEventListener('pointerdown', e => {
+  if (!JC.started || S.state === 'load') return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  let r = dragRec(e.pointerId);
+  if (!r) r = dragRec(-1);
+  if (!r) return;
+  r.id = e.pointerId; r.x0 = r.lx = e.clientX; r.y0 = r.ly = e.clientY; r.drag = false;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+});
+canvas.addEventListener('pointermove', e => {
+  const r = dragRec(e.pointerId);
+  if (!r) return;
+  if (!r.drag && Math.hypot(e.clientX - r.x0, e.clientY - r.y0) > DRAG_TH) { r.drag = true; r.lx = e.clientX; r.ly = e.clientY; document.body.classList.add('grabbing'); }
+  if (r.drag) { applyDrag(e.clientX - r.lx, e.clientY - r.ly); r.lx = e.clientX; r.ly = e.clientY; }
+});
+function dragEnd(e) {
+  const r = dragRec(e.pointerId);
+  if (!r) return;
+  const wasDrag = r.drag;
+  r.id = -1; r.drag = false;
+  if (!anyDragging()) document.body.classList.remove('grabbing');
+  if (e.type === 'pointerup' && !wasDrag && S.state === 'play' && glassHit(e.clientX, e.clientY)) {
+    if (cat.s === 'hidden') doAbility('glassOut');
+    else if (cat.s === 'free' && nearGlass()) doAbility('glassIn');
+  }
+}
+canvas.addEventListener('pointerup', dragEnd);
+canvas.addEventListener('pointercancel', dragEnd);
+function canTurn() { const s = cat.s; return s === 'free' || s === 'hidden' || s === 'puddle' || s === 'ice' || s === 'split' || s === 'perch'; }
+function applyDrag(dx, dy) {
+  if (S.state === 'load') return;
+  const w = Math.max(innerWidth, 1), h = Math.max(innerHeight, 1);
+  if (VIEWS[viewI].fp) {
+    const a = dx / w * DRAG_YAW;
+    if (canTurn()) { cat.yaw = wrapA(cat.yaw - a); cat.tYaw = cat.yaw; if (cat.s === 'ice') cat.iceYaw = cat.yaw; }
+    else cam.fpYoT = wrapA(cam.fpYoT - a);
+    cam.fpPT = clamp(cam.fpPT - dy / h * DRAG_PITCH, -FP_PMAX, FP_PMAX);
+  } else {
+    cam.yoT += dx / w * DRAG_YAW;
+    const V = VIEWS[viewI], R = Math.hypot(V.d, V.h - V.l), baseEl = Math.atan2(V.h - V.l, V.d);
+    const elMin = Math.asin(clamp((0.014 - V.l) / R, -1, 1));
+    cam.poT = clamp(cam.poT + dy / h * DRAG_PITCH, elMin - baseEl, EL_MAX - baseEl);
+  }
+}
+
+function readInput() {
+  let ix = (K.r ? 1 : 0) - (K.l ? 1 : 0), iy = (K.f ? 1 : 0) - (K.b ? 1 : 0), run = shiftDown;
+  inp.joy = false;
+  if (jid !== null && joyMag > JOY_DEAD) { ix = joyX; iy = -joyY; run = joyMag > JOY_RUN; inp.joy = true; }
+  inp.run = run; inp.turn = 0; inp.fwd = 0; inp.back = false;
+  if (S.state !== 'play') { inp.on = false; return; }
+  if (VIEWS[viewI].fp) {
+    // first person: forward / back along the heading, left / right turn the cat (and the view)
+    let tx = ix, fy = iy;
+    if (inp.joy) {
+      tx = Math.abs(ix) < 0.22 ? 0 : (ix - Math.sign(ix) * 0.22) / 0.78;
+      fy = Math.abs(iy) < 0.2 ? 0 : iy;
+    }
+    inp.turn = tx; inp.fwd = fy; inp.back = fy < 0;
+    inp.on = Math.abs(fy) > 1e-3;
+    fpDir();
+    return;
+  }
+  const m = Math.hypot(ix, iy);
+  if (m < 1e-3) { inp.on = false; return; }
+  ix /= m; iy /= m;
+  const fx_ = Math.cos(cam.phi), fz_ = Math.sin(cam.phi);   // screen-up = away from the camera
+  inp.x = fx_ * iy - fz_ * ix; inp.z = fz_ * iy + fx_ * ix;
+  inp.on = true;
+}
+function fpDir() { const s = inp.fwd < 0 ? -1 : 1; inp.x = Math.sin(cat.yaw) * s; inp.z = Math.cos(cat.yaw) * s; }
+function fpTurn(dt) {   // first person: A/D or the stick's x turn the heading
+  if (!VIEWS[viewI].fp || !inp.turn) return;
+  cat.yaw = wrapA(cat.yaw - inp.turn * FP_TURN * (inp.run ? 1.2 : 1) * dt); cat.tYaw = cat.yaw;
+  fpDir();
+}
+function cycleView() {
+  viewI = (viewI + 1) % VIEWS.length;
+  cam.yoT = cam.poT = cam.fpPT = cam.fpYoT = 0;
+  snd('viewSwitch', 0.6);
+}
+function nearGlass() { return Math.hypot(cat.p.x - glassX, cat.p.z - glassZ) < GLASS_REACH; }
+function glassHit(x, y) {
+  const w = innerWidth, h = innerHeight;
+  tmpV.set(glassX, 0, glassZ).project(camera); tmpV2.set(glassX, GLASS_TOP, glassZ).project(camera);
+  if (tmpV.z > 1 || tmpV2.z > 1) return false;
+  const ax = (tmpV.x * 0.5 + 0.5) * w, ay = (-tmpV.y * 0.5 + 0.5) * h;
+  const bx = (tmpV2.x * 0.5 + 0.5) * w, by = (-tmpV2.y * 0.5 + 0.5) * h;
+  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+  const t = L2 > 0 ? clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1) : 0;
+  const d = Math.hypot(ax + dx * t - x, ay + dy * t - y);
+  return d < Math.max(60, Math.sqrt(L2) * 0.35 + 30);
+}
+
+// ================= situational abilities: spots, prompts, actions =================
+const SP_GLASS = 1, SP_GAP = 2, SP_PUD = 3, SP_ICE = 4, SP_STOOL = 5;
+const spot = { kind: 0, i: -1 };
+function spotDist(kind, i) {
+  switch (kind) {
+    case SP_GLASS: return Math.hypot(cat.p.x - glassX, cat.p.z - glassZ) / GLASS_REACH * SPOT_R;
+    case SP_GAP: return Math.hypot(cat.p.x - mouths[i].sx, cat.p.z - mouths[i].sz);
+    case SP_PUD: return inPuddle(cat.p.x, cat.p.z, 0.004) ? 0 : 9;
+    case SP_ICE: return Math.hypot(cat.p.x - FRIDGE_X, cat.p.z - FRIDGE_Z);
+    case SP_STOOL: return Math.hypot(cat.p.x - legs[i].x, cat.p.z - legs[i].z) / LEG_REACH * SPOT_R;
+  }
+  return 9;
+}
+function findSpot() {
+  if (spot.kind && spotDist(spot.kind, spot.i) < SPOT_R * SPOT_KEEP) return;   // hysteresis: keep the current spot a little longer
+  spot.kind = 0; spot.i = -1;
+  let bd = SPOT_R;
+  const tryS = (k, i) => { const d = spotDist(k, i); if (d < bd) { bd = d; spot.kind = k; spot.i = i; } };
+  tryS(SP_GLASS, 0);
+  for (let i = 0; i < mouths.length; i++) tryS(SP_GAP, i);
+  if (bd >= SPOT_R && inPuddle(cat.p.x, cat.p.z, 0.004)) { spot.kind = SP_PUD; spot.i = 0; bd = 0; }
+  tryS(SP_ICE, 0);
+  for (let i = 0; i < legs.length; i++) tryS(SP_STOOL, i);
+}
+function splitReady() {
+  return S.splitCd <= 0 && mouse.decoy < 0 && (mouse.s === 'chase' || mouse.s === 'lunge' || mouse.s === 'alert') && mouse.dist < SPLIT_DIST && !cat.hid;
+}
+const ICONS = {
+  glass: '<svg viewBox="0 0 20 20"><path d="M5 3h10l-1.3 13.3a1.5 1.5 0 0 1-1.5 1.3H7.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M6.2 10.5c1.3.8 2.6-.6 3.8 0s2.5.8 3.8 0"/></svg>',
+  gap: '<svg viewBox="0 0 20 20"><path d="M2.5 5h15v6h-15z"/><path d="M2.5 15.5c2-1.6 3.5 1.2 5.2 0s3.4-1.5 5 0 3.2.8 4.8 0"/></svg>',
+  drop: '<svg viewBox="0 0 20 20"><path d="M10 2.8c2.8 3.7 4.8 6.1 4.8 8.7a4.8 4.8 0 0 1-9.6 0c0-2.6 2-5 4.8-8.7z"/><path d="M3 17.5h14"/></svg>',
+  ice: '<svg viewBox="0 0 20 20"><rect x="3.5" y="5" width="13" height="12" rx="3"/><path d="M7 9l2.5-1.6M12.5 13l1.3-1"/><path d="M10 1.5v2.2"/></svg>',
+  split: '<svg viewBox="0 0 20 20"><circle cx="6" cy="6.5" r="2.6"/><circle cx="14" cy="6.5" r="2.6"/><circle cx="6" cy="14" r="2.6"/><circle cx="14" cy="14" r="2.6"/></svg>',
+  stretch: '<svg viewBox="0 0 20 20"><path d="M10 2v16"/><path d="M6.5 5.5L10 2l3.5 3.5"/><path d="M4 18h12"/><rect x="7.6" y="7" width="4.8" height="9" rx="2.4"/></svg>',
+};
+const AB = {
+  glassIn: { k: '스페이스', w: 1, t: '유리잔 속으로 숨기', ic: ICONS.glass },
+  glassOut: { k: '스페이스', w: 1, t: '유리잔에서 나오기', ic: ICONS.glass },
+  gap: { k: 'E', w: 0, t: '틈새로 스며들기', ic: ICONS.gap },
+  puddleIn: { k: 'Q', w: 0, t: '물웅덩이에 녹아들기', ic: ICONS.drop },
+  puddleOut: { k: 'Q', w: 0, t: '웅덩이에서 나오기', ic: ICONS.drop },
+  ice: { k: 'X', w: 0, t: '얼음 고양이 되기', ic: ICONS.ice },
+  split: { k: 'F', w: 0, t: '넷으로 분열하기', ic: ICONS.split },
+  stretch: { k: 'C', w: 0, t: '길게 늘어나 오르기', ic: ICONS.stretch },
+  perchOut: { k: 'C', w: 0, t: '아래로 내려가기', ic: ICONS.stretch },
+};
+const pills = [];
+for (let i = 0; i < 2; i++) {
+  const el = $('pl' + i);
+  pills.push({ el, ic: el.querySelector('.ic'), k: el.querySelector('.k'), t: el.querySelector('span'), cur: null, shown: null });
+  el.addEventListener('pointerdown', e => {   // the pill is the button on touch; never a drag or a view change
+    e.preventDefault(); e.stopPropagation();
+    if (pills[i].cur) doAbility(pills[i].cur);
+  });
+  el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+}
+let promptT = -9;
+function setPill(i, id) {
+  const p = pills[i];
+  if (p.cur === id) return;
+  p.cur = id;
+  if (id) {
+    if (p.shown !== id) {
+      const a = AB[id];
+      p.ic.innerHTML = a.ic; p.k.textContent = a.k; p.k.className = a.w ? 'k w' : 'k'; p.t.textContent = a.t; p.shown = id;
+    }
+    p.el.classList.add('on');
+    if (T - promptT > 0.35) { promptT = T; snd('promptShow', 0.5); }
+  } else p.el.classList.remove('on');
+}
+function updatePrompts() {
+  let a = null, b = null;
+  if (S.state === 'play') {
+    switch (cat.s) {
+      case 'free': {
+        findSpot();
+        let sp = null;
+        if (spot.kind === SP_GLASS) sp = 'glassIn';
+        else if (spot.kind === SP_GAP) sp = 'gap';
+        else if (spot.kind === SP_PUD) sp = 'puddleIn';
+        else if (spot.kind === SP_ICE) sp = 'ice';
+        else if (spot.kind === SP_STOOL) sp = 'stretch';
+        if (splitReady()) { a = 'split'; b = sp; } else a = sp;
+        break;
+      }
+      case 'hidden': a = 'glassOut'; break;
+      case 'puddle': a = 'puddleOut'; break;
+      case 'perch': a = 'perchOut'; break;
+    }
+  }
+  if (b && pills[0].cur === b) { const q = a; a = b; b = q; }   // keep a pill in its slot when the other one comes or goes
+  else if (!b && a && pills[1].cur === a && !pills[0].cur) { b = a; a = null; }
+  setPill(0, a); setPill(1, b);
+}
+function doAbility(id) {
+  if (S.state !== 'play' || !id) return;
+  switch (id) {
+    case 'glassIn': if (cat.s === 'free' && nearGlass()) startDive(); break;
+    case 'glassOut':
+      if (cat.s === 'hidden') {
+        if (VIEWS[viewI].fp) startExit(Math.sin(cat.yaw), Math.cos(cat.yaw));
+        else startExit(-Math.cos(cam.phi), -Math.sin(cam.phi));   // pop out toward the camera
+      }
+      break;
+    case 'gap': if (cat.s === 'free') { findSpot(); if (spot.kind === SP_GAP) startGapIn(spot.i); } break;
+    case 'puddleIn': if (cat.s === 'free' && inPuddle(cat.p.x, cat.p.z, 0.004)) startPuddleIn(); break;
+    case 'puddleOut': if (cat.s === 'puddle') startPuddleOut(0, 0); break;
+    case 'ice': if (cat.s === 'free') { findSpot(); if (spot.kind === SP_ICE) startIceIn(); } break;
+    case 'split': if (cat.s === 'free' && splitReady()) startSplit(); break;
+    case 'stretch': if (cat.s === 'free') { findSpot(); if (spot.kind === SP_STOOL) startStretch(spot.i); } break;
+    case 'perchOut': if (cat.s === 'perch') startDrop(); break;
+  }
+}
+
+// ================= cat =================
+function setState(s) { cat.s = s; cat.t = 0; cat.ev = 0; }
+function once(t, bit) { if ((cat.ev & bit) || cat.t < t) return false; cat.ev |= bit; return true; }
+function jiggle(a) { cat.jA = a; cat.jT = 0; }
+function turnCat(dt, rate) { cat.yaw = wrapA(cat.yaw + wrapA(cat.tYaw - cat.yaw) * damp(rate, dt)); }
+function startDive() {
+  setState('dive'); cat.x0 = cat.p.x; cat.z0 = cat.p.z; cat.y0 = cat.y;
+  const dx = glassX - cat.p.x, dz = glassZ - cat.p.z, D = Math.max(0.03, Math.hypot(dx, dz));
+  cat.tYaw = Math.atan2(dx, dz);
+  const ur = clamp(1 - (GLASS_R + 0.004) / D, 0.25, 0.9);   // arc parameter where the cat crosses the rim
+  cat.arcH = Math.max(0.07, (RIM_CLEAR - (cat.y0 * (1 - ur) + DIVE_END_Y * ur)) / (4 * ur * (1 - ur)));
+  cat.speed = 0; cat.life = 0; cat.lifeStage = 0; cat.joyArmed = false;
+  catAnim.play('Dive', 0.12, true);
+  sndCat('dive', 0.9, 1, 0.12);
+}
+function startExit(dx, dz) {
+  const base = Math.atan2(dx, dz);
+  let lx = glassX, lz = glassZ;
+  for (let i = 0; i < 12; i++) {
+    const a = base + (i === 0 ? 0 : ((i + 1) >> 1) * ((i & 1) ? 1 : -1) * 0.5236);
+    lx = glassX + Math.sin(a) * EXIT_DIST; lz = glassZ + Math.cos(a) * EXIT_DIST;
+    tmpV.set(lx, 0, lz); collide(tmpV, CAT_R);
+    if (Math.hypot(tmpV.x - lx, tmpV.z - lz) < 0.002) break;
+  }
+  cat.lx = lx; cat.lz = lz; setState('exit'); cat.vis = true; cat.k = 0.25;
+  cat.p.x = glassX; cat.p.z = glassZ; cat.y = EXIT_Y0;
+  cat.yaw = cat.tYaw = Math.atan2(lx - glassX, lz - glassZ);
+  cat.dx = Math.sin(cat.yaw); cat.dz = Math.cos(cat.yaw); cat.speed = 0;
+  catAnim.play('Jump', 0.06, true, 0.15, 0.85);
+  snd('slurp', 0.85, glassX, 0.06, glassZ);
+}
+function playHold(name, fade) {
+  // between two hold poses blend the held end frames; from Idle play the clip's own ease-in
+  const cur = catAnim.name;
+  const fromHold = cur === 'Sit' || cur === 'LieDown' || cur === 'LookUp' || cur === 'CurledUp' || cur === 'Stretch';
+  if (fromHold) catAnim.play(name, fade || 0.8, true, catAnim.acts[name].dur);
+  else catAnim.play(name, fade || 0.35, true);
+}
+function updateLife(dt) {
+  cat.life += dt;
+  if (cat.lifeStage === 0) {
+    if (cat.life < IDLE_LIFE) return;
+    const r = Math.random();
+    if (r < 0.55) { playHold('Sit'); cat.lifeStage = 1; cat.lifeWait = 5 + Math.random() * 2; }
+    else { playHold(r < 0.78 ? 'Stretch' : 'LookUp'); cat.lifeStage = 2; cat.lifeWait = 3.5; }
+    cat.lifeT = 0;
+    return;
+  }
+  cat.lifeT += dt;
+  if (cat.lifeT < cat.lifeWait) return;
+  cat.lifeT = 0;
+  switch (cat.lifeStage) {
+    case 2: catAnim.play('Idle', 0.5); cat.lifeStage = 0; cat.life = IDLE_LIFE - 3.5; break;   // back to standing
+    case 1:
+      if (Math.random() < 0.35) { playHold('LookUp', 0.7); cat.lifeStage = 3; cat.lifeWait = 3; }
+      else { playHold(Math.random() < 0.5 ? 'LieDown' : 'CurledUp', 0.9); cat.lifeStage = 4; cat.lifeWait = 12; }
+      break;
+    case 3: playHold('Sit', 0.7); cat.lifeStage = 1; cat.lifeWait = 4 + Math.random() * 2; break;
+    case 4: if (catAnim.name === 'LieDown') playHold('CurledUp', 1.0); cat.lifeStage = 5; cat.lifeWait = 1e9; break;
+  }
+}
+function updateFree(dt) {
+  let target = 0;
+  const fp = VIEWS[viewI].fp;
+  if (fp) {
+    fpTurn(dt);
+    if (inp.on) {
+      cat.dx = inp.x; cat.dz = inp.z; cat.back = inp.back; cat.runI = inp.run && !inp.back;
+      target = (inp.back ? FP_BACK : inp.run ? CAT_RUN : CAT_WALK) * Math.min(1, Math.abs(inp.fwd) * (inp.joy ? 1.25 : 1));
+    }
+  } else {
+    cat.back = false;
+    if (inp.on) {
+      cat.dx = inp.x; cat.dz = inp.z; cat.runI = inp.run;
+      target = inp.run ? CAT_RUN : CAT_WALK; cat.tYaw = Math.atan2(inp.x, inp.z);
+    }
+    const dyaw = wrapA(cat.tYaw - cat.yaw);
+    cat.yaw = wrapA(cat.yaw + dyaw * damp(CAT_TURN, dt));
+    if (target > 0) { const al = Math.cos(dyaw); target *= al > 0 ? 0.35 + 0.65 * al : 0.3; }
+  }
+  if (target > 0 || cat.speed <= 0) cat.dec = Math.max(CAT_DECEL_WALK, cat.speed / CAT_STOP_TIME);   // natural stop over ~0.25 s
+  cat.speed += clamp(target - cat.speed, -cat.dec * dt, CAT_ACCEL * dt);
+  if (cat.speed > 0) { cat.p.x += cat.dx * cat.speed * dt; cat.p.z += cat.dz * cat.speed * dt; collide(cat.p, CAT_R); }
+  if (cat.speed < 0.004 && !inp.on) cat.back = false;
+  const an = catAnim.name, turning = fp && inp.turn !== 0;
+  if (inp.on || turning) {
+    cat.life = 0; cat.lifeStage = 0;
+    catAnim.play(cat.runI && inp.on ? 'Run' : 'Walk', an === 'Idle' ? 0.18 : 0.22);
+  } else {
+    if (an === 'Walk' || an === 'Run') catAnim.play('Idle', 0.3);
+    else if (an === 'Jump' && catAnim.finished()) catAnim.play('Idle', 0.25);
+    else if (an === 'Dive') catAnim.play('Idle', 0.2);
+    if (cat.speed < 0.002 && S.state === 'play') updateLife(dt);
+  }
+  cat.y += (floorH(cat.p.x, cat.p.z) - cat.y) * damp(20, dt);
+}
+function updateCat(dt) {
+  cat.hid = false;
+  if (cat.jA > 0) { cat.jT += dt; if (cat.jT > 1.2) cat.jA = 0; }
+  switch (cat.s) {
+    case 'free': updateFree(dt); break;
+    case 'dive': {
+      cat.t += dt;
+      turnCat(dt, 18);
+      const u = clamp((cat.t - DIVE_T0) / DIVE_DUR, 0, 1);
+      cat.p.x = cat.x0 + (glassX - cat.x0) * u; cat.p.z = cat.z0 + (glassZ - cat.z0) * u;
+      cat.y = cat.y0 * (1 - u) + DIVE_END_Y * u + 4 * cat.arcH * u * (1 - u);
+      cat.k = 1 - smooth(0.7, 1.0, u);
+      if (u > 0.8) { fx.liq = Math.min(1, fx.liq + dt / LIQ_RISE); if (!(cat.ev & 1)) { cat.ev |= 1; snd('splash', 0.6, glassX, 0.05, glassZ); } }
+      if (u >= 1) { cat.vis = false; if (fx.liq >= 1) { setState('hidden'); fx.dripT = 3 + Math.random() * 3; } }
+      break;
+    }
+    case 'hidden':
+      cat.hid = true;
+      cat.p.x = glassX; cat.p.z = glassZ; cat.vis = false; cat.speed = 0;
+      fpTurn(dt);
+      if (!inp.joy) cat.joyArmed = true;                 // the stick must be let go once after diving in
+      else if (cat.joyArmed && inp.on) startExit(inp.x, inp.z);    // touch: push the stick to hop out that way
+      fx.dripT -= dt;
+      if (fx.dripT <= 0) { fx.dripT = 4 + Math.random() * 5; snd('drip', 0.25, glassX, 0.04, glassZ, 0.9 + Math.random() * 0.3); }
+      break;
+    case 'exit': {
+      cat.t += dt;
+      fx.liq = Math.max(0, fx.liq - dt / LIQ_DRAIN);
+      const u = clamp((cat.t - EXIT_T0) / EXIT_DUR, 0, 1), fl = floorH(cat.lx, cat.lz);
+      cat.p.x = glassX + (cat.lx - glassX) * u; cat.p.z = glassZ + (cat.lz - glassZ) * u;
+      cat.y = EXIT_Y0 * (1 - u) + fl * u + 4 * EXIT_H * u * (1 - u);
+      cat.k = 0.25 + 0.75 * smooth(0, 0.45, cat.t / (EXIT_T0 + EXIT_DUR));
+      if (once(0.16, 1)) snd('glassClink', 0.4, glassX, 0.09, glassZ);
+      if (u >= 1) {
+        setState('free'); cat.k = 1; cat.y = fl; cat.life = 0; cat.lifeStage = 0;
+        sndCat('land', 0.7); sndCat('drip', 0.35, 1, 0.25); sndCat('drip', 0.25, 1.15, 0.7); jiggle(0.1);
+        emitDrops(cat.p.x, cat.y + 0.01, cat.p.z, 4, 0.12, 0.25, 0.02, 0.012, 0.01, 0.0035);
+      }
+      break;
+    }
+    case 'puddleIn': case 'puddle': case 'puddleOut': updatePuddle(dt); break;
+    case 'gapIn': case 'gap': case 'gapOut': updateGap(dt); break;
+    case 'iceIn': case 'ice': case 'iceOut': updateIce(dt); break;
+    case 'splitIn': case 'split': case 'splitOut': updateSplitCat(dt); break;
+    case 'stretchUp': case 'perch': case 'drop': updateStretch(dt); break;
+  }
+  const wk = catAnim.acts.Walk, rn = catAnim.acts.Run;
+  wk.a.timeScale = (cat.back ? -1 : 1) * CAT_WALK_TS * clamp(cat.speed / CAT_WALK, cat.back ? 0.45 : 0.75, 1.6);
+  rn.a.timeScale = CAT_RUN_TS * clamp(cat.speed / CAT_RUN, 0.75, 1.2);
+}
+
+// ---------- shared liquid helpers ----------
+function meltPose(t) {   // anticipation squash, flatten into a blob (t from the start of the melt)
+  cat.sy = kf(t, KM_T, KM_SY); cat.sxz = kf(t, KM_T, KM_SX);
+  cat.vis = t < 0.48;
+  bl.on = t > 0.28; bl.r = PUD_R * smooth(0.28, 0.5, t); bl.h = PUD_H; bl.x = cat.p.x; bl.z = cat.p.z; bl.y = floorH(cat.p.x, cat.p.z) + 0.0004;
+  bl.rot = cat.yaw; bl.sx = 1; bl.sz = 1;
+}
+function reformPose(t) { // blob gathers, the cat rises out of it with overshoot (t from the start of the reform)
+  cat.sy = kf(t, KR_T, KR_SY); cat.sxz = kf(t, KR_T, KR_SX);
+  cat.vis = true;
+  bl.r = PUD_R * (1 - smooth(0.0, 0.26, t)); bl.on = bl.r > 0.001; bl.x = cat.p.x; bl.z = cat.p.z; bl.y = floorH(cat.p.x, cat.p.z) + 0.0004;
+}
+function puddleEyes(x, z, a, yaw) {   // eyes peeking out of a flat liquid blob, turned to the camera
+  pe.a = a; pe.x = x; pe.z = z; pe.y = floorH(x, z) + 0.0068; pe.w = 0.024; pe.h = 0.012; pe.bill = true; pe.self = true; pe.tilt = -0.25;
+  // nudge toward the camera so they sit on the near rim of the blob
+  const dx = camera.position.x - x, dz = camera.position.z - z, d = Math.hypot(dx, dz) || 1;
+  pe.x += dx / d * 0.008; pe.z += dz / d * 0.008;
+}
+
+// ---------- Q: puddle ----------
+function startPuddleIn() {
+  setState('puddleIn'); cat.speed = 0; cat.life = 0; cat.lifeStage = 0; cat.x0 = cat.p.x; cat.z0 = cat.p.z; cat.push = 0;
+  catAnim.play('Idle', 0.15);
+}
+function startPuddleOut(dx, dz) {
+  setState('puddleOut'); cat.fx = dx; cat.fz = dz; cat.speed = 0;
+  if (dx || dz) cat.yaw = cat.tYaw = Math.atan2(dx, dz);
+  catAnim.play('Idle', 0.1); loopOff('slither', 0.15);
+}
+function updatePuddle(dt) {
+  cat.t += dt;
+  const t = cat.t;
+  if (cat.s === 'puddleIn') {
+    meltPose(t);
+    if (once(0.16, 1)) { sndCat('melt', 0.85); emitDrops(cat.p.x, cat.y + 0.01, cat.p.z, 5, 0.08, 0.2, 0.02, 0.012, 0.01, 0.003); }
+    puddleEyes(cat.p.x, cat.p.z, smooth(0.42, 0.62, t), cat.yaw);
+    cat.hid = t > 0.3;
+    if (t >= 0.62) { setState('puddle'); cat.speed = 0; }
+    return;
+  }
+  if (cat.s === 'puddle') {
+    cat.hid = true;
+    fpTurn(dt);
+    let want = 0;
+    if (inp.on) { want = PUD_SPEED * (inp.run ? 1.4 : 1); if (!VIEWS[viewI].fp) cat.tYaw = Math.atan2(inp.x, inp.z); cat.dx = inp.x; cat.dz = inp.z; }
+    if (!VIEWS[viewI].fp) turnCat(dt, 6);
+    cat.speed += clamp(want - cat.speed, -0.25 * dt, 0.3 * dt);
+    if (cat.speed > 1e-4) {
+      const nx = cat.p.x + cat.dx * cat.speed * dt, nz = cat.p.z + cat.dz * cat.speed * dt;
+      if (inPuddle(nx, nz, 0.014)) { cat.p.x = nx; cat.p.z = nz; collide(cat.p, 0.016); cat.push = 0; }
+      else if (inp.on) { cat.speed *= 0.5; cat.push += dt; if (cat.push > 0.12) { startPuddleOut(cat.dx, cat.dz); return; } }
+      else cat.speed = 0;
+    }
+    const v = cat.speed / PUD_SPEED;
+    bl.on = true; bl.x = cat.p.x; bl.z = cat.p.z; bl.y = floorH(cat.p.x, cat.p.z) + 0.0004; bl.rot = cat.yaw;
+    bl.r = PUD_R * (1 + Math.sin(T * 2.3) * 0.025); bl.sx = 1 - 0.12 * v + Math.sin(T * 9) * 0.03 * v; bl.sz = 1 + 0.25 * v; bl.h = PUD_H * (1 + Math.sin(T * 1.9 + 1) * 0.06);
+    puddleEyes(cat.p.x, cat.p.z, 1, cat.yaw);
+    if (v > 0.15) { loopOn('slither', 'slither', 0.5); loopSet('slither', cat.p.x, 0.01, cat.p.z, 0.25 + 0.45 * Math.min(1, v), 0.85 + 0.3 * v); }
+    else loopOff('slither', 0.3);
+    if (Math.random() < dt * 0.25) emit(2, cat.p.x + (Math.random() - 0.5) * 0.04, 0.007, cat.p.z + (Math.random() - 0.5) * 0.04, 0, 0.002, 0, 0.004, 0.004, 0.5, 1, 0.92, 0.75, 0.9, 0, 0);
+    return;
+  }
+  // puddleOut
+  if (cat.fx || cat.fz) {   // ooze out over the edge while reforming
+    const u = 0.06 * dt / 0.45; cat.p.x += cat.fx * u; cat.p.z += cat.fz * u; collide(cat.p, CAT_R);
+  }
+  reformPose(t);
+  puddleEyes(cat.p.x, cat.p.z, 1 - smooth(0, 0.12, t), cat.yaw);
+  if (once(0.06, 1)) sndCat('reform', 0.85);
+  cat.hid = t < 0.18;
+  cat.y += (floorH(cat.p.x, cat.p.z) - cat.y) * damp(20, dt);
+  if (t >= 0.42) { setState('free'); bl.on = false; pe.a = 0; jiggle(0.14); cat.sy = cat.sxz = 1; }
+}
+
+// ---------- E: gap tunnel under the plinths ----------
+function startGapIn(mi) {
+  const m = mouths[mi];
+  setState('gapIn'); cat.ab = mi; cat.speed = 0; cat.life = 0; cat.lifeStage = 0; cat.x0 = cat.p.x; cat.z0 = cat.p.z;
+  cat.tYaw = Math.atan2(-m.nx, -m.nz);
+  catAnim.play('Idle', 0.15);
+}
+function startGapOut() {
+  const m = mouths[cat.ab];
+  setState('gapOut');
+  cat.yaw = cat.tYaw = Math.atan2(m.nx, m.nz);
+}
+function updateGap(dt) {
+  cat.t += dt;
+  const t = cat.t;
+  if (cat.s === 'gapIn') {
+    const m = mouths[cat.ab];
+    const u0 = smooth(0, 0.2, t);
+    turnCat(dt, 14);
+    if (t < 0.45) { cat.p.x = lerp(cat.x0, m.sx, u0); cat.p.z = lerp(cat.z0, m.sz, u0); }
+    meltPose(t);
+    if (once(0.16, 1)) sndCat('melt', 0.85);
+    if (t > 0.45) {   // slide flat under the doors and through the dark gap at the foot of the plinth
+      const u = smooth(0.45, 0.95, t);
+      bl.x = lerp(m.sx, m.x - m.nx * 0.03, u); bl.z = lerp(m.sz, m.z - m.nz * 0.03, u);
+      bl.rot = Math.atan2(-m.nx, -m.nz); bl.sx = 0.75 - 0.2 * u; bl.sz = 1.35 + 0.4 * Math.sin(u * Math.PI); bl.h = PUD_H * (1 - 0.35 * u);
+      cat.p.x = bl.x; cat.p.z = bl.z;
+      loopOn('slither', 'slither', 0.6); loopSet('slither', bl.x, 0.01, bl.z, 0.6, 1.05);
+    }
+    cat.hid = t > 0.3;
+    if (t >= 0.95) {
+      const T_ = tunnels[m.ti];
+      setState('gap'); cat.gdir = m.end ? -1 : 1; cat.gd = m.end ? T_.len : 0; bl.on = false;
+    }
+    return;
+  }
+  if (cat.s === 'gap') {
+    cat.hid = true;
+    const m0 = mouths[cat.ab], T_ = tunnels[m0.ti];
+    cat.gd += cat.gdir * GAP_SPEED * dt;
+    const done = cat.gdir > 0 ? cat.gd >= T_.len : cat.gd <= 0;
+    const q = tunnelPoint(m0.ti, cat.gd);
+    cat.p.x = q.x; cat.p.z = q.z; cat.y = 0;
+    // two yellow eyes glide along the dark gap at the foot of the plinth
+    pe.a = Math.min(1, pe.a + dt * 5); pe.x = q.x + q.nx * 0.0024; pe.z = q.z + q.nz * 0.0024; pe.y = 0.0040;
+    pe.w = 0.0155; pe.h = 0.0076; pe.bill = false; pe.rot = Math.atan2(q.nx, q.nz); pe.self = true; pe.tilt = 0;
+    loopOn('slither', 'slither', 0.6); loopSet('slither', q.x, 0.01, q.z, 0.55, 1.1);
+    if (done) {
+      const mi = m0.end ? cat.ab - 1 : cat.ab + 1;   // the paired mouth (mouths are pushed in start/end pairs)
+      cat.ab = mi; startGapOut();
+    }
+    return;
+  }
+  // gapOut: ooze out of the gap mouth and pop back into a cat
+  const m = mouths[cat.ab];
+  pe.a = Math.max(0, pe.a - dt * 8);
+  if (t < 0.36) {
+    const u = smooth(0, 0.36, t);
+    bl.on = true; bl.x = lerp(m.x - m.nx * 0.03, m.sx, u); bl.z = lerp(m.z - m.nz * 0.03, m.sz, u); bl.y = 0.0004;
+    bl.rot = Math.atan2(m.nx, m.nz); bl.r = PUD_R; bl.sx = 0.6 + 0.4 * u; bl.sz = 1.6 - 0.6 * u; bl.h = PUD_H * (0.65 + 0.35 * u);
+    cat.p.x = bl.x; cat.p.z = bl.z; cat.vis = false;
+    loopSet('slither', bl.x, 0.01, bl.z, 0.6, 1.0);
+  } else {
+    cat.p.x = m.sx; cat.p.z = m.sz;
+    bl.sx = 1; bl.sz = 1;
+    reformPose(t - 0.36);
+    if (once(0.36, 1)) { sndCat('reform', 0.85); loopOff('slither', 0.2); emitDrops(m.sx, 0.01, m.sz, 4, 0.08, 0.2, 0.02, 0.012, 0.01, 0.003); }
+  }
+  cat.y = floorH(cat.p.x, cat.p.z);
+  cat.hid = t < 0.42;
+  if (t >= 0.8) { setState('free'); bl.on = false; pe.a = 0; cat.sy = cat.sxz = 1; jiggle(0.14); }
+}
+
+// ---------- X: ice cube from under the fridge ----------
+function startIceIn() {
+  setState('iceIn'); cat.speed = 0; cat.life = 0; cat.lifeStage = 0; cat.x0 = cat.p.x; cat.z0 = cat.p.z;
+  cat.tYaw = Math.PI;   // face the fridge (-z)
+  catAnim.play('Idle', 0.15);
+}
+function updateIce(dt) {
+  cat.t += dt;
+  const t = cat.t;
+  if (cat.s === 'iceIn') {
+    if (t < 0.78) {
+      turnCat(dt, 14);
+      if (t < 0.45) { const u = smooth(0, 0.2, t); cat.p.x = lerp(cat.x0, FRIDGE_X, u); cat.p.z = lerp(cat.z0, FRIDGE_Z, u); }
+      meltPose(t);
+      if (once(0.16, 1)) sndCat('melt', 0.8);
+      if (t > 0.45) {   // slip flat under the fridge door into the cold grille
+        const u = smooth(0.45, 0.78, t);
+        bl.z = lerp(FRIDGE_Z, FRIDGE_UNDER, u); bl.x = FRIDGE_X; bl.sx = 0.8; bl.sz = 1.4; bl.h = PUD_H * (1 - 0.3 * u);
+        cat.p.z = bl.z;
+      }
+    } else if (t < 1.02) {
+      bl.on = false; cat.vis = false;
+      if (once(0.78, 2)) {   // a puff of cold mist rolls out
+        for (let i = 0; i < 14; i++) emit(0, FRIDGE_X + (Math.random() - 0.5) * 0.09, 0.006 + Math.random() * 0.01, -2.045,
+          (Math.random() - 0.5) * 0.05, 0.004 + Math.random() * 0.01, 0.05 + Math.random() * 0.07, 0.018, 0.07, 1.0 + Math.random() * 0.6, 0.92, 0.97, 1, 0.42, 0, 1.4);
+        snd('freeze', 0.9, FRIDGE_X, 0.03, -2.06);
+      }
+    } else {   // the ice cube with the cat inside slides out from under the door
+      const u = smooth(1.02, 1.32, t);
+      ic.on = true; ic.s = 0.94 + 0.06 * u; ic.a = Math.min(1, (t - 1.02) * 8);
+      cat.p.x = FRIDGE_X; cat.p.z = lerp(ICE_Z0, ICE_Z1, u);
+      cat.vis = true; cat.k = ICE_K; cat.sy = cat.sxz = 1;
+      if (once(1.02, 4)) {
+        cat.iceYaw = cat.yaw = cat.tYaw = Math.PI * 0.05; catAnim.play('Sit', 0.01, true, catAnim.acts.Sit.dur);
+        snd('iceBump', 0.5, cat.p.x, 0.02, cat.p.z);
+        for (let i = 0; i < 6; i++) emit(2, cat.p.x + (Math.random() - 0.5) * 0.06, 0.01 + Math.random() * 0.05, cat.p.z + 0.02, 0, 0.01, 0.02, 0.006, 0.003, 0.5, 0.9, 0.97, 1, 1, 0, 0);
+      }
+      ic.rot = cat.iceYaw;
+    }
+    cat.y = floorH(cat.p.x, cat.p.z) + (ic.on ? 0.0035 : 0);
+    cat.hid = t > 0.3;
+    if (t >= 1.32) { setState('ice'); cat.vx = 0; cat.vz = 0.24; cat.spin = 0.6; cat.dripT = 0; cat.dripS = 0.3; }
+    return;
+  }
+  if (cat.s === 'ice') {
+    cat.hid = true;
+    const fp = VIEWS[viewI].fp;
+    if (fp) { fpTurn(dt); cat.iceYaw = cat.yaw; }
+    if (inp.on) { const a = ICE_ACC * (inp.run ? 1.4 : 1); cat.vx += inp.x * a * dt; cat.vz += inp.z * a * dt; }
+    const fr = Math.exp(-ICE_FRIC * dt); cat.vx *= fr; cat.vz *= fr;
+    let sp = Math.hypot(cat.vx, cat.vz);
+    if (sp > ICE_MAX) { cat.vx *= ICE_MAX / sp; cat.vz *= ICE_MAX / sp; sp = ICE_MAX; }
+    const ox = cat.p.x + cat.vx * dt, oz = cat.p.z + cat.vz * dt;
+    cat.p.x = ox; cat.p.z = oz; collide(cat.p, ICE_R);
+    const cx = cat.p.x - ox, cz = cat.p.z - oz, cl = Math.hypot(cx, cz);
+    if (cl > 1e-7) {   // bounce off walls and furniture
+      const nx = cx / cl, nz = cz / cl, vn = cat.vx * nx + cat.vz * nz;
+      if (vn < 0) {
+        cat.vx -= 1.45 * vn * nx; cat.vz -= 1.45 * vn * nz;
+        if (-vn > 0.04) { snd('iceBump', clamp(-vn * 2.2, 0.2, 1), cat.p.x, 0.02, cat.p.z); cat.spin += (Math.random() - 0.5) * 8 * -vn; jiggle(0.05); }
+      }
+    }
+    if (!fp) { cat.spin *= Math.exp(-1.2 * dt); cat.iceYaw = wrapA(cat.iceYaw + cat.spin * dt); cat.yaw = cat.tYaw = cat.iceYaw; }
+    ic.on = true; ic.rot = cat.iceYaw; ic.a = 1;
+    const melt = smooth(ICE_T - 1.8, ICE_T, t);
+    ic.s = 1 - 0.08 * melt;
+    cat.y = floorH(cat.p.x, cat.p.z) + 0.0035;
+    loopOn('ice', 'iceSlide', 0.6); loopSet('ice', cat.p.x, 0.02, cat.p.z, clamp(sp / 0.3, 0, 1) * 0.8, 0.75 + sp * 1.2);
+    if (melt > 0) {   // melting: drips from the edges
+      cat.dripT -= dt;
+      if (cat.dripT <= 0) {
+        cat.dripT = 0.1;
+        const a = Math.random() * Math.PI * 2, r = ICE_HALF * 1.1;
+        emit(1, cat.p.x + Math.cos(a) * r, 0.004 + Math.random() * 0.01, cat.p.z + Math.sin(a) * r, Math.cos(a) * 0.02, -0.01, Math.sin(a) * 0.02, 0.0035, 0.0025, 0.6, 0.55, 0.7, 0.8, 0.8, 1.5, 0.5);
+      }
+      cat.dripS -= dt;
+      if (cat.dripS <= 0) { cat.dripS = 0.42 + Math.random() * 0.3; sndCat('drip', 0.35, 0.9 + Math.random() * 0.3); }
+    }
+    if (t >= ICE_T) { setState('iceOut'); loopOff('ice', 0.2); sndCat('iceMelt', 0.9); catAnim.play('Idle', 0.3);
+      emitDrops(cat.p.x, 0.02, cat.p.z, 10, 0.18, 0.3, 0.45, 0.6, 0.72, 0.004); }
+    return;
+  }
+  // iceOut: the cube melts away, the cat wobbles back to size
+  const fr = Math.exp(-5 * dt); cat.vx *= fr; cat.vz *= fr;
+  cat.p.x += cat.vx * dt; cat.p.z += cat.vz * dt; collide(cat.p, CAT_R);
+  ic.s = 0.92 * (1 - smooth(0, 0.32, t)); ic.a = 1 - smooth(0.1, 0.32, t); ic.on = ic.s > 0.02;
+  cat.k = lerp(ICE_K, 1, smooth(0.05, 0.3, t));
+  cat.y += (floorH(cat.p.x, cat.p.z) - cat.y) * damp(20, dt);
+  cat.hid = t < 0.15;
+  if (once(0.3, 1)) jiggle(0.16);
+  if (t >= 0.45) { setState('free'); ic.on = false; cat.k = 1; }
+}
+
+// ---------- F: split into four, three decoys ----------
+function startSplit() {
+  setState('splitIn'); cat.speed = 0; cat.life = 0; cat.lifeStage = 0; S.splitCd = SPLIT_CD;
+}
+function splitBurst() {
+  const away = Math.atan2(cat.p.x - mouse.p.x, cat.p.z - mouse.p.z);
+  let ph = inp.on ? Math.atan2(inp.x, inp.z) : away + (Math.random() < 0.5 ? 1 : -1) * 1.2;
+  for (let i = 0; i < BL_N; i++) {
+    const b = sb[i], h = i === 0 ? ph : away + (i - 2) * 1.05 + (Math.random() - 0.5) * 0.4;
+    b.alive = true; b.x = cat.p.x; b.z = cat.p.z; b.y = 0.004; b.vy = 0.32 + Math.random() * 0.12; b.h = h;
+    b.vx = Math.sin(h) * 0.32; b.vz = Math.cos(h) * 0.32; b.sp = i === 0 ? 0 : DECOY_SPEED * (0.9 + Math.random() * 0.25);
+    b.life = i === 0 ? 99 : DECOY_T - 0.4 + i * 0.3 + Math.random() * 0.3; b.s = 0.3; b.mv = 1;
+  }
+  cat.vis = false; cat.sy = cat.sxz = 1;
+  sndCat('split', 0.95);
+  emitDrops(cat.p.x, cat.y + 0.015, cat.p.z, 9, 0.22, 0.35, 0.03, 0.015, 0.01, 0.0042);
+  // the mouse goes after the decoy closest to it
+  if (mouse.s === 'chase' || mouse.s === 'lunge' || mouse.s === 'alert') {
+    let best = 1, bd = 1e9;
+    for (let i = 1; i < BL_N; i++) { const d = Math.cos(sb[i].h - Math.atan2(cat.p.x - mouse.p.x, cat.p.z - mouse.p.z)); if (-d < bd) { bd = -d; best = i; } }
+    mouse.decoy = best; mouse.lx = cat.p.x; mouse.lz = cat.p.z;
+    if (mouse.s === 'lunge') { mouse.s = 'chase'; mouse.t = 0; }
+  }
+}
+function popBlob(i, chomped) {
+  const b = sb[i];
+  if (!b.alive) return;
+  b.alive = false;
+  snd('pop', chomped ? 0.8 : 0.65, b.x, 0.01, b.z, 0.9 + Math.random() * 0.25);
+  emitDrops(b.x, b.y + 0.01, b.z, 6, 0.12, 0.25, 0.03, 0.015, 0.01, 0.0035);
+  emit(2, b.x, b.y + 0.012, b.z, 0, 0.01, 0, 0.012, 0.004, 0.35, 1, 0.85, 0.55, 1, 0, 0);
+  if (mouse.decoy === i) {   // the mouse is left sniffing the empty floor
+    mouse.decoy = -1; mouse.s = 'look'; mouse.t = 0; mouse.wait = 2.2 + Math.random(); mouse.speed = 0;
+    mouseAnim.play('Sniff', 0.2);
+  }
+}
+function updateBlobs(dt) {   // decoys wander, flee the mouse, then dissolve
+  for (let i = 1; i < BL_N; i++) {
+    const b = sb[i];
+    if (!b.alive) continue;
+    b.life -= dt;
+    if (b.life <= 0) { popBlob(i, false); continue; }
+    b.s = Math.min(1, b.s + dt * 4);
+    if (b.y > 0 || b.vy > 0) { b.vy -= 5.5 * dt; b.y += b.vy * dt; if (b.y <= 0) { b.y = 0; b.vy = 0; } }
+    const mx = b.x - mouse.p.x, mz = b.z - mouse.p.z, md = Math.hypot(mx, mz);
+    let want = b.h + (Math.random() - 0.5) * dt * 7;
+    if (md < 0.45) want = b.h + wrapA(Math.atan2(mx, mz) - b.h) * 0.6;
+    b.h = wrapA(lerp(b.h, want, Math.min(1, dt * 6)));
+    const tvx = Math.sin(b.h) * b.sp, tvz = Math.cos(b.h) * b.sp, k = damp(3, dt);
+    b.vx += (tvx - b.vx) * k; b.vz += (tvz - b.vz) * k;
+    const ox = b.x + b.vx * dt, oz = b.z + b.vz * dt;
+    tmpV.set(ox, 0, oz); collide(tmpV, BLOB_R);
+    if (Math.abs(tmpV.x - ox) + Math.abs(tmpV.z - oz) > 1e-6) b.h = wrapA(b.h + (Math.random() < 0.5 ? 1.6 : -1.6));
+    b.x = tmpV.x; b.z = tmpV.z; b.ph += dt * 17; b.mv = 1;
+  }
+}
+function updateSplitCat(dt) {
+  cat.t += dt;
+  const t = cat.t;
+  if (cat.s === 'splitIn') {
+    cat.sy = kf(t, KM_T, KM_SY) > 0.76 ? lerp(1, 0.66, smooth(0, 0.14, t)) : 0.66; cat.sxz = lerp(1, 1.28, smooth(0, 0.14, t));
+    if (t >= 0.14) { splitBurst(); setState('split'); }
+    return;
+  }
+  const b = sb[0];
+  if (cat.s === 'split') {
+    cat.hid = true;
+    fpTurn(dt);
+    b.s = Math.min(1, b.s + dt * 4);
+    if (b.y > 0 || b.vy > 0) { b.vy -= 5.5 * dt; b.y += b.vy * dt; if (b.y <= 0) { b.y = 0; b.vy = 0; } }
+    const want = inp.on ? BLOB_SPEED * (inp.run ? 1.3 : 1) : 0, k = damp(inp.on ? 6 : 4, dt);
+    b.vx += ((inp.on ? inp.x : 0) * want - b.vx) * k; b.vz += ((inp.on ? inp.z : 0) * want - b.vz) * k;
+    cat.p.x += b.vx * dt; cat.p.z += b.vz * dt; collide(cat.p, BLOB_R);
+    const sp = Math.hypot(b.vx, b.vz);
+    if (sp > 0.02 && !VIEWS[viewI].fp) { cat.tYaw = Math.atan2(b.vx, b.vz); turnCat(dt, 10); }
+    b.h = cat.yaw; b.x = cat.p.x; b.z = cat.p.z; b.mv = Math.min(1, sp / 0.1); b.ph += dt * 17 * b.mv;
+    cat.speed = sp; cat.y = floorH(cat.p.x, cat.p.z);
+    if (t >= SPLIT_T) { setState('splitOut'); sndCat('merge', 0.85); catAnim.play('Idle', 0.1); }
+    return;
+  }
+  // splitOut: the player's blob swells back into the cat
+  b.x = cat.p.x; b.z = cat.p.z; b.y = 0; b.s = 1 + 0.9 * smooth(0, 0.14, t); b.mv = 0;
+  if (t > 0.14) b.alive = false;
+  cat.vis = t > 0.1; cat.k = lerp(0.42, 1, smooth(0.1, 0.32, t)); cat.sy = cat.sxz = 1;
+  cat.y = floorH(cat.p.x, cat.p.z);
+  cat.hid = t < 0.12;
+  if (once(0.32, 1)) jiggle(0.18);
+  if (t >= 0.42) { setState('free'); cat.k = 1; b.alive = false; }
+}
+
+// ---------- C: stretch up a stool leg onto the rung ----------
+function startStretch(li) {
+  // the perch on a rung next to this leg that is closest to the cat
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < perches.length; i++) {
+    if (perches[i].leg !== li) continue;
+    const d = Math.hypot(perches[i].x - cat.p.x, perches[i].z - cat.p.z);
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best < 0) return;
+  const pr = perches[best];
+  setState('stretchUp'); cat.ab = best; cat.speed = 0; cat.life = 0; cat.lifeStage = 0;
+  cat.x0 = cat.p.x; cat.z0 = cat.p.z;
+  const dx = pr.x - cat.p.x, dz = pr.z - cat.p.z;
+  cat.climbD = Math.hypot(dx, dz);
+  cat.climbYaw = cat.tYaw = cat.climbD > 0.01 ? Math.atan2(dx, dz) : Math.atan2(-pr.uz, pr.ux);
+  cat.perchYaw = Math.atan2(pr.ux, pr.uz);
+  // first person faces out of the stool, across the rung, instead of straight at the next leg
+  const g = (li >> 2) << 2; let sx = 0, sz = 0;
+  for (let i = g; i < g + 4 && i < legs.length; i++) { sx += legs[i].x / 4; sz += legs[i].z / 4; }
+  let ox = -pr.uz, oz = pr.ux;
+  if (ox * (pr.x - sx) + oz * (pr.z - sz) < 0) { ox = -ox; oz = -oz; }
+  cat.perchOut = Math.atan2(ox, oz);
+  catAnim.play('Idle', 0.15);
+}
+const STR_PIV = 0.0105, STR_LEN = 0.034;   // rump pivot behind the cat centre; pivot-to-head length at rest
+function updateStretch(dt) {
+  cat.t += dt;
+  const t = cat.t;
+  if (cat.s === 'stretchUp') {
+    const pr = perches[cat.ab];
+    // 0-0.2 crouch and aim, 0.2-0.62 taffy stretch up the leg, 0.62-0.84 the rear snaps up onto the rung, then settle
+    if (t < 0.62) {
+      turnCat(dt, 16);
+      const fx_ = Math.sin(cat.yaw), fz_ = Math.cos(cat.yaw);
+      const e = smooth(0.2, 0.62, t);
+      const reach = Math.hypot(PERCH_Y, cat.climbD + STR_PIV);
+      const ang = Math.atan2(PERCH_Y, cat.climbD + STR_PIV);
+      cat.sy = lerp(lerp(1, 0.78, smooth(0, 0.18, t)), 1, smooth(0.2, 0.3, t));
+      cat.sxz = lerp(lerp(1, 1.1, smooth(0, 0.18, t)), 0.62, e);
+      cat.sz = 1 + (reach / STR_LEN - 1) * e;
+      cat.pitch = -ang * smooth(0.18, 0.5, t);
+      cat.pz = STR_PIV / CAT_SCALE * 0 + STR_PIV * cat.sz;    // keep the rump on the pivot as the body lengthens
+      cat.p.x = cat.x0 - fx_ * STR_PIV * smooth(0.15, 0.3, t); cat.p.z = cat.z0 - fz_ * STR_PIV * smooth(0.15, 0.3, t);
+      cat.y = floorH(cat.x0, cat.z0);
+      if (once(0.18, 1)) sndCat('stretch', 0.9);
+      if (t > 0.2 && t < 0.6 && Math.random() < dt * 30) emit(1, cat.p.x + fx_ * reach * e * 0.5 * Math.cos(ang), cat.y + PERCH_Y * e * 0.5, cat.p.z + fz_ * reach * e * 0.5 * Math.cos(ang), 0, -0.05, 0, 0.003, 0.002, 0.4, 0.03, 0.015, 0.01, 1, 3, 0);
+      cat.px = cat.p.x; cat.pz2 = cat.p.z; cat.py = cat.y;
+    } else if (t < 0.84) {
+      const e = smooth(0.62, 0.84, t);
+      if (once(0.62, 2)) { sndCat('snap', 0.9); playHold('Sit', 0.2); }
+      // the head stays on the rung while the rear is reeled up after it (rump, head and body stay on one line)
+      const fx_ = Math.sin(cat.yaw), fz_ = Math.cos(cat.yaw);
+      const hx = pr.x + fx_ * (STR_LEN - STR_PIV) * e, hz = pr.z + fz_ * (STR_LEN - STR_PIV) * e;
+      const rx = lerp(cat.px, pr.x - fx_ * STR_PIV, e), rz = lerp(cat.pz2, pr.z - fz_ * STR_PIV, e), ry = lerp(cat.py, PERCH_Y, e);
+      const hd = Math.hypot(hx - rx, hz - rz), vd = PERCH_Y - ry;
+      cat.p.x = rx; cat.p.z = rz; cat.y = ry;
+      cat.sz = Math.max(0.8, Math.hypot(hd, vd) / STR_LEN - 0.2 * Math.sin(e * Math.PI));
+      cat.sxz = lerp(0.62, 1.12, e); cat.sy = lerp(1, 0.86, e);
+      cat.pitch = -Math.atan2(vd, hd);
+      cat.pz = STR_PIV * cat.sz;
+    } else {
+      if (once(0.84, 4)) { jiggle(0.22); cat.sz = 1; cat.pz = 0; cat.pitch = 0; }
+      cat.sxz = lerp(1.12, 1, smooth(0.84, 0.95, t)); cat.sy = lerp(0.86, 1, smooth(0.84, 0.95, t));
+      cat.tYaw = VIEWS[viewI].fp ? cat.perchOut : cat.perchYaw; turnCat(dt, 8);
+      cat.p.x = pr.x; cat.p.z = pr.z; cat.y = PERCH_Y;
+    }
+    cat.hid = t > 0.45;
+    if (t >= 1.1) { setState('perch'); cat.sy = cat.sxz = cat.sz = 1; cat.push = 0; }
+    return;
+  }
+  if (cat.s === 'perch') {
+    const pr = perches[cat.ab];
+    cat.hid = true;
+    fpTurn(dt);
+    if (!VIEWS[viewI].fp) { cat.tYaw = cat.perchYaw; turnCat(dt, 4); }
+    cat.p.x = pr.x; cat.p.z = pr.z; cat.y = PERCH_Y;
+    cat.roll = Math.sin(T * 1.7) * 0.035 + Math.sin(T * 0.63) * 0.02;   // balancing on the dowel
+    if (inp.on) { cat.push += dt; if (cat.push > 0.4) startDrop(); } else cat.push = 0;
+    return;
+  }
+  // drop: hop off the rung, stretch on the way down, squash on landing
+  if (cat.s === 'drop') {
+    if (t < 0.14) { cat.sy = lerp(1, 0.8, smooth(0, 0.14, t)); cat.sxz = lerp(1, 1.1, smooth(0, 0.14, t)); }
+    else if (t < 0.5) {
+      const u = (t - 0.14) / 0.36, fl = floorH(cat.lx, cat.lz);
+      cat.p.x = lerp(cat.x0, cat.lx, u); cat.p.z = lerp(cat.z0, cat.lz, u);
+      cat.y = lerp(PERCH_Y, fl, u * u) + 0.025 * Math.sin(u * Math.PI) * (1 - u);
+      cat.sy = lerp(1.3, 1.15, u); cat.sxz = 0.86;
+      if (once(0.14, 1)) { sndCat('jump', 0.6); catAnim.play('Jump', 0.1, true, 0.3); }
+    } else {
+      if (once(0.5, 2)) { sndCat('land', 0.85); sndCat('snap', 0.4, 1.2); catAnim.play('Idle', 0.25); jiggle(0.24);
+        emitDrops(cat.p.x, 0.008, cat.p.z, 3, 0.08, 0.15, 0.03, 0.015, 0.01, 0.003); }
+      cat.p.x = cat.lx; cat.p.z = cat.lz; cat.y = floorH(cat.lx, cat.lz);
+      cat.sy = lerp(0.72, 1, smooth(0.5, 0.62, t)); cat.sxz = lerp(1.15, 1, smooth(0.5, 0.62, t));
+    }
+    cat.hid = t < 0.4;
+    if (t >= 0.66) { setState('free'); cat.sy = cat.sxz = 1; }
+  }
+}
+function startDrop() {
+  const pr = perches[cat.ab];
+  setState('drop'); cat.roll = 0;
+  cat.x0 = cat.p.x; cat.z0 = cat.p.z;
+  // land just outside the rung, on the side the cat faces (or pushes toward)
+  let dx = Math.sin(cat.yaw), dz = Math.cos(cat.yaw);
+  if (inp.on) { dx = inp.x; dz = inp.z; }
+  tmpV.set(pr.x + dx * 0.05, 0, pr.z + dz * 0.05); collide(tmpV, CAT_R);
+  cat.lx = tmpV.x; cat.lz = tmpV.z;
+}
+
+// ================= mouse =================
+function turnTo(want, rate, dt) {
+  const d = wrapA(want - mouse.yaw);
+  mouse.yaw = wrapA(mouse.yaw + clamp(d, -rate * dt, rate * dt));
+  return d;
+}
+function followPath(dt, speed, turn) {
+  const m = mouse;
+  while (m.wi < m.wn) {
+    const last = m.wi === m.wn - 1;
+    const dx = wpX[m.wi] - m.p.x, dz = wpZ[m.wi] - m.p.z, d = Math.hypot(dx, dz);
+    if (d < (last ? 0.03 : 0.05)) { m.wi++; continue; }
+    const diff = turnTo(Math.atan2(dx, dz), turn, dt);
+    const tgt = speed * clamp(Math.cos(diff), 0.15, 1) * (last ? clamp(d / 0.08, 0.35, 1) : 1);
+    m.speed += clamp(tgt - m.speed, -1.2 * dt, 0.9 * dt);
+    m.p.x += Math.sin(m.yaw) * m.speed * dt; m.p.z += Math.cos(m.yaw) * m.speed * dt;
+    collide(m.p, MOUSE_R);
+    return false;
+  }
+  m.speed = Math.max(0, m.speed - 1.2 * dt);
+  return true;
+}
+function mouseLoco(name, nominal, baseTs) {
+  if (mouse.speed < 0.008) { mouseAnim.play('Idle', 0.25); return; }
+  mouseAnim.play(name, 0.2);
+  mouseAnim.acts[name].a.timeScale = baseTs * clamp(mouse.speed / nominal, 0.5, 1.8);
+}
+function startWander() {
+  const m = mouse;
+  if (m.hunt) { m.hunt = false; sndMouse('mouseLost', 0.7); }   // it gives up the hunt
+  m.s = 'wander'; m.t = 0;
+  for (let tries = 0; tries < 24; tries++) {
+    const c = freeCells[(Math.random() * freeN) | 0], x = cellCX(c), z = cellCZ(c);
+    const d = Math.hypot(x - m.p.x, z - m.p.z);
+    if (d < 0.4 || d > 2.0) continue;
+    if (planPath(x, z)) return;
+  }
+  m.s = 'pause'; m.t = 0; m.wait = 0.8;
+}
+function toAlert(tx, tz) {
+  const m = mouse;
+  m.s = 'alert'; m.t = 0; m.lx = tx; m.lz = tz;
+  mouseAnim.play('Idle', 0.12);
+  sndMouse('squeakAlert', 0.9);
+}
+function toChase() { const m = mouse; m.s = 'chase'; m.t = 0; m.replan = 0; m.lost = 0; m.hunt = true; }
+function startSearch() {
+  const m = mouse;
+  m.s = 'search'; m.t = 0;
+  if (!planPath(m.lx, m.lz)) { m.s = 'look'; m.wait = 3.5; mouseAnim.play('Sniff', 0.3); }
+}
+function updateMouse(dt) {
+  const m = mouse;
+  // target: the cat, or the decoy blob it is chasing after a split
+  let tx = cat.p.x, tz = cat.p.z, tVis = !cat.hid && S.grace <= 0, dec = false;
+  if (m.decoy >= 0) {
+    const b = sb[m.decoy];
+    if (b.alive) { tx = b.x; tz = b.z; tVis = true; dec = true; } else m.decoy = -1;
+  }
+  const dx = tx - m.p.x, dz = tz - m.p.z, dist = Math.hypot(dx, dz);
+  m.dist = dec ? Math.hypot(cat.p.x - m.p.x, cat.p.z - m.p.z) : dist;
+  if (S.state === 'caught') { m.speed = 0; return; }
+  if (S.grace > 0) S.grace -= dt;
+  let sees = false;
+  if (tVis && dist < SIGHT) {
+    const facing = (dx * Math.sin(m.yaw) + dz * Math.cos(m.yaw)) / (dist || 1);
+    if (dec || m.s === 'chase' || m.s === 'lunge' || m.s === 'alert' || dist < HEAR || facing > SIGHT_COS)
+      sees = !segBlocked(m.p.x, m.p.z, tx, tz);
+  }
+  m.t += dt;
+  switch (m.s) {
+    case 'wander':
+      if (sees) { toAlert(tx, tz); break; }
+      if (followPath(dt, MOUSE_WALK, 5)) {
+        m.s = 'pause'; m.t = 0; m.wait = 1.5 + Math.random() * 2.5;
+        mouseAnim.play(Math.random() < 0.5 ? 'Sniff' : 'LookAround', 0.3);
+      } else mouseLoco('Walk', MOUSE_WALK, MOUSE_WALK_TS);
+      break;
+    case 'pause':
+      m.speed = 0;
+      if (sees) { toAlert(tx, tz); break; }
+      if (m.t > m.wait) startWander();
+      break;
+    case 'alert':
+      m.speed = 0; turnTo(Math.atan2(dx, dz), 10, dt);
+      if (sees) { m.lx = tx; m.lz = tz; }
+      if (m.t > ALERT_TIME) toChase();
+      break;
+    case 'chase':
+      if (sees) { m.lx = tx; m.lz = tz; m.lost = 0; } else m.lost += dt;
+      if ((!dec && cat.hid) || m.lost > LOST_TIME) { startSearch(); break; }
+      m.replan -= dt;
+      if (m.replan <= 0) { m.replan = REPLAN; planPath(m.lx, m.lz); }
+      if (sees && dist < LUNGE_DIST && (dec || cat.s === 'free')) {
+        m.s = 'lunge'; m.t = 0; m.speed = 0; mouseAnim.play('Lunge', 0.08, true); sndMouse('mouseLunge', 0.9); break;
+      }
+      if (followPath(dt, MOUSE_RUN, 9) && !sees) { startSearch(); break; }
+      mouseLoco('Run', MOUSE_RUN, MOUSE_RUN_TS);
+      break;
+    case 'lunge':
+      if (m.t < 0.15) turnTo(Math.atan2(dx, dz), 14, dt);
+      else if (m.t < 0.33) {
+        m.p.x += Math.sin(m.yaw) * LUNGE_SPEED * dt; m.p.z += Math.cos(m.yaw) * LUNGE_SPEED * dt;
+        collide(m.p, MOUSE_R);
+        const nx = m.p.x + Math.sin(m.yaw) * 0.055, nz = m.p.z + Math.cos(m.yaw) * 0.055;
+        if (dec) { if (Math.hypot(tx - nx, tz - nz) < CATCH_DIST + 0.01) { sndMouse('chomp', 0.8); popBlob(m.decoy, true); } }
+        else if (cat.s === 'free' && S.grace <= 0 && Math.hypot(cat.p.x - nx, cat.p.z - nz) < CATCH_DIST) triggerCaught();
+      } else if (m.t > 0.55) { if (m.s === 'lunge') toChase(); }
+      break;
+    case 'search':
+      if (sees) { toChase(); break; }
+      if (followPath(dt, MOUSE_TROT, 6)) { m.s = 'look'; m.t = 0; m.wait = 3 + Math.random() * 1.5; mouseAnim.play('Sniff', 0.3); }
+      else mouseLoco('Walk', MOUSE_WALK, MOUSE_WALK_TS);
+      break;
+    case 'look':
+      m.speed = 0;
+      if (sees) { toAlert(tx, tz); break; }
+      if (m.t > 1.5 && mouseAnim.name === 'Sniff') mouseAnim.play('LookAround', 0.3);
+      if (m.t > m.wait) startWander();
+      break;
+  }
+  // the ice cube is a sliding obstacle: the mouse bumps off it and gives up
+  if (ic.on && (cat.s === 'ice' || cat.s === 'iceIn')) {
+    const ddx = m.p.x - cat.p.x, ddz = m.p.z - cat.p.z, d = Math.hypot(ddx, ddz), rr = ICE_R + MOUSE_R * 0.8;
+    if (d < rr && d > 1e-6) {
+      const nx = ddx / d, nz = ddz / d;
+      m.p.x = cat.p.x + nx * rr; m.p.z = cat.p.z + nz * rr; collide(m.p, MOUSE_R);
+      if (T - m.bumpT > 0.6) {
+        m.bumpT = T; snd('iceBump', 0.8, cat.p.x, 0.02, cat.p.z); cat.vx -= nx * 0.14; cat.vz -= nz * 0.14; cat.spin += (Math.random() - 0.5) * 3;
+        m.speed = 0; m.yaw = Math.atan2(nx, nz);
+        if (m.s !== 'wander' && m.s !== 'pause') { m.s = 'look'; m.t = 0; m.wait = 2.2; mouseAnim.play('Sniff', 0.2); sndMouse('squeak', 0.6, 1.25); }
+      }
+    }
+  }
+  m.y += (floorH(m.p.x, m.p.z) - m.y) * damp(20, dt);
+  // voice: squeaks while it roams, sniffs while it sniffs
+  if (m.s === 'wander' || m.s === 'pause' || m.s === 'look' || m.s === 'search') {
+    m.sq -= dt;
+    if (m.sq <= 0) { m.sq = 4.5 + Math.random() * 6; sndMouse('squeak', 0.45 + Math.random() * 0.2, 0.9 + Math.random() * 0.3); }
+  }
+  if (mouseAnim.name === 'Sniff') {
+    m.sn -= dt;
+    if (m.sn <= 0) { m.sn = Math.random() < 0.3 ? 0.9 + Math.random() * 0.8 : 0.28 + Math.random() * 0.3; sndMouse('sniff', 0.5, 0.9 + Math.random() * 0.2); }
+  } else m.sn = 0.2;
+}
+
+// ================= glass fx + blink =================
+function updateBlink(dt) {
+  fx.blinkT -= dt;
+  if (fx.blinkT <= 0) { fx.blink = 0.16; fx.blinkT = 2.2 + Math.random() * 3.5; }
+  let sy = 1;
+  if (fx.blink > 0) { fx.blink -= dt; sy = 1 - 0.9 * clamp(1 - Math.abs(fx.blink - 0.08) / 0.08, 0, 1); }
+  fx.blinkS = Math.max(0.08, sy);
+}
+function updateGlassFx(dt) {
+  const want = (cat.s === 'hidden' || (cat.s === 'dive' && fx.liq > 0.6)) ? 1 : 0;
+  fx.eyes = want > fx.eyes ? Math.min(1, fx.eyes + dt / 0.4) : Math.max(0, fx.eyes - dt / 0.15);
+  const l = fx.liq;
+  liquid.visible = l > 0.003;
+  if (liquid.visible) liquid.scale.y = LIQ_H * Math.max(0.01, l * l * (3 - 2 * l));
+  eyes.visible = fx.eyes > 0.01 && cam.fpw < 0.5;
+  if (eyes.visible) {
+    eyeMat.opacity = fx.eyes;
+    eyes.rotation.y = Math.atan2(camera.position.x - glassX, camera.position.z - glassZ);   // stay on the camera side
+    eyes.scale.y = fx.blinkS;
+    eyes.position.y = EYE_Y + Math.sin(T * 2.1) * 0.0012;
+  }
+}
+
+// ================= camera =================
+function camClip(px, pz, dx, dz, maxD) {
+  let t = maxD;
+  const m = 0.03;
+  if (dx > 1e-6) t = Math.min(t, (B.maxX - m - px) / dx); else if (dx < -1e-6) t = Math.min(t, (B.minX + m - px) / dx);
+  if (dz > 1e-6) t = Math.min(t, (B.maxZ - m - pz) / dz); else if (dz < -1e-6) t = Math.min(t, (B.minZ + m - pz) / dz);
+  for (let i = 0; i < boxes.length; i++) { const tb = rayBox(boxes[i], px, pz, dx, dz, CAM_PAD); if (tb > 0 && tb < t) t = tb; }
+  for (let i = 0; i < circles.length; i++) {
+    const c = circles[i];
+    if (c.r < 0.05) continue;
+    const tc = rayCircle(c, px, pz, dx, dz, CAM_PAD);
+    if (tc > 0 && tc < t) t = tc;
+  }
+  return t;
+}
+function camPushOut(p) {   // keep the lens out of thin legs instead of zooming for them
+  const r = 0.012;
+  for (let i = 0; i < circles.length; i++) {
+    const c = circles[i];
+    if (c.r >= 0.05) continue;
+    const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + r, d2 = dx * dx + dz * dz;
+    if (d2 < rr * rr && d2 > 1e-10) { const d = Math.sqrt(d2); p.x = c.x + dx * rr / d; p.z = c.z + dz * rr / d; }
+  }
+}
+function fovFor(fp) {
+  const base = fp ? FP_FOV : CAM_FOV, hmin = fp ? FP_MIN_HFOV : CAM_MIN_HFOV;
+  const need = 2 * Math.atan(Math.tan(hmin * D2R / 2) / camera.aspect) / D2R;
+  return clamp(Math.max(base, need), base, fp ? 88 : 85);
+}
+function setLens() {
+  const w = cam.fpw * cam.fpw * (3 - 2 * cam.fpw);
+  const fov = lerp(fovFor(false), fovFor(true), w), near = lerp(TP_NEAR, FP_NEAR, w);
+  if (Math.abs(fov - camera.fov) > 0.01 || Math.abs(near - camera.near) > 1e-5) { camera.fov = fov; camera.near = near; camera.updateProjectionMatrix(); }
+  uFxScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * D2R / 2));
+}
+function gapCamPoint() {   // during the tunnel the camera follows a point in front of the plinth
+  return cat.s === 'gap' || (cat.s === 'gapIn' && cat.t > 0.45) || (cat.s === 'gapOut' && cat.t < 0.36);
+}
+function catLift() {   // camera rises with the cat onto a stool rung
+  if (cat.s === 'perch') return cat.y;
+  if (cat.s === 'stretchUp') return Math.max(cat.y, PERCH_Y * 0.55 * smooth(0.1, 0.5, cat.t));   // frame the middle of the stretch early
+  if (cat.s === 'drop') return Math.max(0, cat.y);
+  return 0;
+}
+let eyeInGlass = false;
+function eyePoint(out) {   // first person: where the cat's eyes are right now
+  const s = cat.s;
+  eyeInGlass = s === 'hidden' || (s === 'dive' && fx.liq > 0.5) || (s === 'exit' && cat.t < 0.12);
+  if (eyeInGlass) return out.set(glassX, 0.03, glassZ);
+  if (s === 'puddle' || (s === 'puddleIn' && cat.t > 0.35) || (s === 'puddleOut' && cat.t < 0.15) ||
+      (s === 'gapIn' && cat.t > 0.35) || (s === 'gapOut' && cat.t < 0.4) || (s === 'iceIn' && cat.t > 0.35 && cat.t < 1.02)) {
+    const fy = floorH(cat.p.x, cat.p.z);
+    return out.set(cat.p.x + Math.sin(cat.yaw) * 0.006, fy + 0.0085, cat.p.z + Math.cos(cat.yaw) * 0.006);
+  }
+  if (s === 'gap') return out.set(cat.p.x + tp.nx * 0.03, 0.007, cat.p.z + tp.nz * 0.03);
+  if (s === 'split' || (s === 'splitOut' && cat.t < 0.12)) return out.set(cat.p.x + Math.sin(cat.yaw) * 0.008, floorH(cat.p.x, cat.p.z) + 0.016 + sb[0].y, cat.p.z + Math.cos(cat.yaw) * 0.008);
+  catRoot.updateMatrixWorld(true);
+  eyeAnchor.getWorldPosition(out);
+  return out;
+}
+function updateCamera(dt, snap) {
+  const V = VIEWS[viewI];
+  if (!V.fp) cam.tpO = V.o;
+  // drag offsets (quick smoothing) and the third / first person blend
+  const kd = snap ? 1 : damp(16, dt);
+  cam.yo += (cam.yoT - cam.yo) * kd; cam.po += (cam.poT - cam.po) * kd; cam.fpP += (cam.fpPT - cam.fpP) * kd;
+  if (canTurn() && Math.abs(cam.fpYoT) > 1e-4) cam.fpYoT *= 1 - damp(2.5, dt);   // a look-around offset eases back once the cat can turn again
+  cam.fpYo += wrapA(cam.fpYoT - cam.fpYo) * kd;
+  cam.fpw = snap ? (V.fp ? 1 : 0) : clamp(cam.fpw + ((V.fp ? 1 : 0) - cam.fpw) * damp(4.5, dt), 0, 1);
+  if (Math.abs(cam.fpw - (V.fp ? 1 : 0)) < 0.002) cam.fpw = V.fp ? 1 : 0;
+  // follow point
+  let fxp = cat.p.x, fzp = cat.p.z;
+  const tun = gapCamPoint();
+  if (tun) { const q = cat.s === 'gap' ? tp : null; const nx = q ? q.nx : mouths[cat.ab].nx, nz = q ? q.nz : mouths[cat.ab].nz; fxp += nx * 0.11; fzp += nz * 0.11; }
+  // tunnel assist: look at the plinth face while the cat travels underneath
+  cam.as += ((tun && !V.fp ? 1 : 0) - cam.as) * (snap ? 1 : damp(2.2, dt));
+  if (tun) { const q = cat.s === 'gap' ? tp : mouths[cat.ab]; cam.asPhi = Math.atan2(-q.nz, -q.nx); }
+  // third person: orbit around the follow point
+  const baseEl = Math.atan2(V.h - V.l, V.d), baseR = Math.hypot(V.d, V.h - V.l);
+  const tPhi = phi0 + cam.tpO + wrapA(cam.asPhi - (phi0 + cam.tpO)) * cam.as;
+  const tl = V.l + (cat.s === 'hidden' ? 0.012 : 0) + ((cat.s === 'dive' || cat.s === 'exit') ? Math.max(0, cat.y - floorH(cat.p.x, cat.p.z)) * cat.k * 0.6 : 0);
+  // stretching up a stool leg (or dropping down it): step back so the whole long taffy cat is in frame
+  cam.sf += (((cat.s === 'stretchUp' || cat.s === 'drop') ? 1 : 0) - cam.sf) * (snap ? 1 : damp(8, dt));
+  const tR = lerp(baseR, 0.3, cam.as) + 0.13 * cam.sf, tEl = lerp(baseEl, 0.2, cam.as) + 0.12 * cam.sf;
+  cam.lift += (catLift() - cam.lift) * (snap ? 1 : damp(4 + 4 * cam.sf, dt));
+  if (snap) { cam.bphi = tPhi; cam.bel = tEl; cam.R = tR; cam.l = tl; cam.px = fxp; cam.pz = fzp; }
+  else {
+    const k = damp(CAM_DAMP, dt);
+    cam.bphi = wrapA(cam.bphi + wrapA(tPhi - cam.bphi) * k);
+    cam.bel += (tEl - cam.bel) * k; cam.R += (tR - cam.R) * k; cam.l += (tl - cam.l) * damp(8, dt);
+    const kp = damp(CAM_FOLLOW, dt);
+    cam.px += (fxp - cam.px) * kp; cam.pz += (fzp - cam.pz) * kp;
+  }
+  cam.phi = wrapA(cam.bphi + cam.yo);
+  const elMin = Math.asin(clamp((0.014 - cam.l) / cam.R, -1, 1));
+  const el = clamp(cam.bel + cam.po, elMin, EL_MAX);
+  cam.d = cam.R * Math.cos(el); cam.h = cam.l + cam.R * Math.sin(el);
+  const fx_ = Math.cos(cam.phi), fz_ = Math.sin(cam.phi);
+  const t = camClip(cam.px, cam.pz, -fx_, -fz_, cam.d);
+  const want = Math.max(0.035, Math.min(cam.d, t - CAM_PAD));
+  if (snap || want < cam.dEff) cam.dEff = want; else cam.dEff += (want - cam.dEff) * damp(3 + 5 * cam.sf, dt);
+  tmpV.set(cam.px - fx_ * cam.dEff, 0, cam.pz - fz_ * cam.dEff);
+  camPushOut(tmpV);
+  // pressed against furniture or a wall: rise and look down over the cat instead of staring at the back of its head
+  const pull = clamp(1 - cam.dEff / Math.max(cam.d, 1e-3), 0, 1), rise = cam.h < 0.2 ? pull * pull * 0.15 : 0;
+  tpPos.set(clamp(tmpV.x, B.minX + 0.02, B.maxX - 0.02), cam.h + rise + cam.lift, clamp(tmpV.z, B.minZ + 0.02, B.maxZ - 0.02));
+  const topness = clamp((cam.h - 0.06) / 0.4, 0, 1), ah = CAM_AHEAD * (1 - topness) * (1 - pull) * (1 - cam.as);
+  tpLook.set(cam.px + fx_ * ah, cam.l + cam.lift, cam.pz + fz_ * ah);
+  // first person: the cat's eyes, gentle smoothing and a very small bob on the footfalls
+  eyePoint(tmpV3);
+  if (!eyeInGlass) { tmpV2.copy(tmpV3); collide(tmpV2, 0.006); tmpV3.x = tmpV2.x; tmpV3.z = tmpV2.z; }   // never inside a wall (the glass is the one place it may be)
+  // from inside the glass its own walls would only show as blown-out reflections a few cm away: the tint overlay stands in for them
+  if (cupObj) cupObj.visible = !(eyeInGlass && cam.fpw > 0.5);
+  if (snap || cam.fpw === 0) { cam.ex = tmpV3.x; cam.ey = tmpV3.y; cam.ez = tmpV3.z; }
+  else {
+    const kh = damp(22, dt), kv = damp(cat.s === 'free' && cat.speed > CAT_WALK * 1.4 ? 6 : 12, dt);   // a running head bobs hard: follow it more softly
+    cam.ex += (tmpV3.x - cam.ex) * kh; cam.ez += (tmpV3.z - cam.ez) * kh; cam.ey += (tmpV3.y - cam.ey) * kv;
+  }
+  const wk = catAnim.acts.Walk, rn = catAnim.acts.Run;
+  const bobW = cat.s === 'free' ? Math.min(1, wk.a.weight + rn.a.weight) * Math.min(1, cat.speed / CAT_WALK) : 0;
+  const ph = rn.a.weight > wk.a.weight ? rn.a.time / rn.dur : wk.a.time / wk.dur;
+  cam.bob = bobW * 0.00055 * (1 - Math.abs(Math.cos(ph * Math.PI * 2)));
+  const yaw = cat.yaw + cam.fpYo, cp = Math.cos(cam.fpP);
+  fpPos.set(cam.ex, cam.ey - cam.bob, cam.ez);
+  fpLook.set(cam.ex + Math.sin(yaw) * cp * 0.1, cam.ey - cam.bob + Math.sin(cam.fpP) * 0.1, cam.ez + Math.cos(yaw) * cp * 0.1);
+  // blend
+  const w = cam.fpw * cam.fpw * (3 - 2 * cam.fpw);
+  if (w <= 0) { camera.position.copy(tpPos); look.copy(tpLook); }
+  else if (w >= 1) { camera.position.copy(fpPos); look.copy(fpLook); }
+  else { camera.position.lerpVectors(tpPos, fpPos, w); look.lerpVectors(tpLook, fpLook, w); }
+  camera.lookAt(look);
+  if (cam.shake > 0) {
+    cam.shake -= dt;
+    const a = 0.007 * Math.max(0, cam.shake) / 0.4 * (1 - 0.6 * w);
+    camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; camera.position.z += (Math.random() - 0.5) * a;
+  }
+  setLens();
+  camera.updateMatrixWorld();
+  uSunView.value.copy(sunDir).transformDirection(camera.matrixWorldInverse);
+  // the listener rides on the camera
+  const e = camera.matrixWorld.elements;
+  lisPos.x = camera.position.x; lisPos.y = camera.position.y; lisPos.z = camera.position.z;
+  let lfx = -e[8], lfz = -e[10];
+  const ll = Math.hypot(lfx, lfz);
+  if (ll > 1e-5) { lfx /= ll; lfz /= ll; lisFwd.x = lfx; lisFwd.z = lfz; }
+  try { sfx.listener(lisPos, lisFwd); } catch (_) {}
+}
+
+// ================= per-frame =================
+const vigEl = $('vig'), fadeEl = $('fade'), dimEl = $('dim'), egEl = $('eg'), eiEl = $('ei');
+function applyTransforms() {
+  catRoot.position.set(cat.p.x, cat.y, cat.p.z); catRoot.rotation.set(cat.pitch, cat.yaw, cat.roll);
+  let jy = 1, jx = 1;
+  if (cat.jA > 0) { const j = cat.jA * Math.exp(-cat.jT * 6.5) * Math.sin(cat.jT * 30); jy = 1 + j; jx = 1 - j * 0.5; }
+  const s = CAT_SCALE * Math.max(cat.k, 1e-4);
+  catModel.scale.set(s * cat.sxz * jx, s * cat.sy * jy, s * cat.sxz * jx * cat.sz);
+  catModel.position.set(0, 0, cat.pz);
+  catModel.visible = cam.fpw < 0.55;
+  catRoot.visible = cat.vis && cat.k > 0.01;
+  if (chestBone) chestBone.position.y = chestRestY * cat.chest;
+  mouseRoot.position.set(mouse.p.x, mouse.y, mouse.p.z); mouseRoot.rotation.y = mouse.yaw;
+  // blob shadows
+  shCat.visible = catRoot.visible;
+  if (shCat.visible) {
+    const fl = floorH(cat.p.x, cat.p.z), up = Math.max(0, cat.y - fl), iceS = ic.on ? 1.5 * ic.s : 1;
+    const sc = (1 - Math.min(up / 0.15, 0.6)) * (ic.on ? 1 : cat.k) * iceS * (cat.s === 'stretchUp' ? 1 + 0.6 * smooth(0.2, 0.6, cat.t) : 1);
+    shCat.position.set(cat.p.x, fl + 0.0012, cat.p.z); shCat.rotation.y = cat.yaw; shCat.scale.set(sc * cat.sxz, 1, sc * cat.sxz);
+    shCat.material.opacity = 0.55 * Math.min(1, sc);
+  }
+  shMouse.position.set(mouse.p.x, mouse.y + 0.0012, mouse.p.z); shMouse.rotation.y = mouse.yaw;
+}
+function applyAbilityMeshes() {
+  const fpHide = cam.fpw > 0.55;
+  blob.visible = bl.on && bl.r > 0.0008;
+  if (blob.visible) { blob.position.set(bl.x, bl.y, bl.z); blob.rotation.y = bl.rot; blob.scale.set(bl.r * bl.sx, bl.h, bl.r * bl.sz); }
+  peyes.visible = pe.a > 0.01 && !(fpHide && pe.self);
+  if (peyes.visible) {
+    peyes.position.set(pe.x, pe.y, pe.z);
+    peyes.rotation.set(pe.tilt, pe.bill ? Math.atan2(camera.position.x - pe.x, camera.position.z - pe.z) : pe.rot, 0);
+    peyes.scale.set(pe.w, pe.h * fx.blinkS, 1); peyeMat.opacity = pe.a;
+  }
+  ice.visible = ic.on && ic.s > 0.01 && !fpHide;   // in first person the frost overlay stands in for the cube walls
+  if (ice.visible) { ice.position.set(cat.p.x, floorH(cat.p.x, cat.p.z) + ICE_HALF * ic.s + 0.0004, cat.p.z); ice.rotation.y = ic.rot; ice.scale.setScalar(ic.s); uIceA.value = ic.a; }
+  // split blobs: bodies, billboard eyes, shadows
+  let n = 0;
+  for (let i = 0; i < BL_N; i++) {
+    const b = sb[i];
+    if (!b.alive || (i === 0 && fpHide && cat.s === 'split')) continue;
+    const hop = Math.abs(Math.sin(b.ph)) * 0.0045 * b.mv, sq = 1 - 0.16 * b.mv * (1 - Math.abs(Math.sin(b.ph))) , r = BLOB_R * b.s;
+    const y = floorH(b.x, b.z) + b.y + hop;
+    tmpQ.setFromAxisAngle(YAX, b.h); tmpV.set(b.x, y, b.z); tmpS.set(r / Math.sqrt(sq), r * sq, r / Math.sqrt(sq));
+    tmpM.compose(tmpV, tmpQ, tmpS); blobs.setMatrixAt(n, tmpM);
+    const cy = Math.atan2(camera.position.x - b.x, camera.position.z - b.z);
+    tmpQ.setFromAxisAngle(YAX, cy);
+    tmpV.set(b.x + Math.sin(cy) * r * 1.02, y + r * 1.0 * sq, b.z + Math.cos(cy) * r * 1.02);
+    tmpS.set(r * 1.5, r * 1.5 * fx.blinkS, 1);
+    tmpM.compose(tmpV, tmpQ, tmpS); blobEyes.setMatrixAt(n, tmpM);
+    tmpQ.identity(); tmpV.set(b.x, floorH(b.x, b.z) + 0.0013, b.z); const ss = r * 2.6 * (1 - Math.min(0.5, (b.y + hop) / 0.03));
+    tmpS.set(ss, 1, ss); tmpM.compose(tmpV, tmpQ, tmpS); blobShs.setMatrixAt(n, tmpM);
+    n++;
+  }
+  blobs.count = blobEyes.count = blobShs.count = n;
+  blobs.visible = blobEyes.visible = blobShs.visible = n > 0;
+  if (n) { blobs.instanceMatrix.needsUpdate = true; blobEyes.instanceMatrix.needsUpdate = true; blobShs.instanceMatrix.needsUpdate = true; }
+}
+function setOp(el, v, key) { if (Math.abs(v - fx[key]) > 0.006 || (v === 0 && fx[key] !== 0)) { el.style.opacity = v; fx[key] = v; } }
+function updateFx(dt) {
+  let near = 0;
+  if ((mouse.s === 'chase' || mouse.s === 'lunge' || mouse.s === 'alert') && !cat.hid && mouse.decoy < 0 && S.state === 'play')
+    near = clamp(1 - (mouse.dist - 0.1) / 0.55, 0, 1);
+  fx.vig += (near - fx.vig) * damp(3, dt);
+  const hb0 = fx.hb;
+  fx.hb = (fx.hb + dt * (1.1 + 1.3 * fx.vig)) % 1;
+  // one lub-dub per vignette beat, just ahead of the visual peak at 0.06
+  if (fx.vig > 0.06 && crossedPhase(hb0, fx.hb, 0.035, true)) snd('heartbeat', 0.2 + 0.8 * fx.vig, undefined, 0, 0, 0.95 + 0.12 * fx.vig);
+  const p = fx.hb, b1 = (p - 0.06) / 0.05, b2 = (p - 0.26) / 0.06;
+  const beat = Math.exp(-b1 * b1) + 0.6 * Math.exp(-b2 * b2);
+  const op = fx.vig < 0.005 ? 0 : fx.vig * (0.4 + 0.6 * beat);
+  if (Math.abs(op - fx.vigShown) > 0.008 || (op === 0 && fx.vigShown !== 0)) { vigEl.style.opacity = op; fx.vigShown = op; }
+  const fd = S.fade;
+  if (Math.abs(fd - fx.fadeShown) > 0.004 || (fd === 0 && fx.fadeShown !== 0)) { fadeEl.style.opacity = fd; fx.fadeShown = fd; }
+  // first-person overlays: dark under the plinths, jelly tint in the glass, frost in the ice
+  const w = cam.fpw, s = cat.s;
+  const dimT = w * (s === 'gap' ? 0.93 : (s === 'gapIn' && cat.t > 0.7) ? 0.93 * smooth(0.7, 0.95, cat.t) : (s === 'gapOut' && cat.t < 0.3) ? 0.93 * (1 - smooth(0, 0.3, cat.t)) :
+    (s === 'iceIn' && cat.t > 0.6 && cat.t < 1.1) ? 0.8 * smooth(0.6, 0.78, cat.t) * (1 - smooth(1.0, 1.1, cat.t)) : 0);
+  fx.dim += (dimT - fx.dim) * damp(dimT > fx.dim ? 9 : 5, dt);
+  const egT = w * ((s === 'hidden' || (s === 'dive' && fx.liq > 0.5)) ? 1 : (s === 'puddle' || s === 'puddleIn' && cat.t > 0.4) ? 0.55 : 0);
+  fx.eg += (egT - fx.eg) * damp(6, dt);
+  const eiT = w * ((s === 'ice' || (s === 'iceIn' && cat.t > 1.02)) ? 1 : 0);
+  fx.ei += (eiT - fx.ei) * damp(5, dt);
+  setOp(dimEl, fx.dim < 0.004 ? 0 : fx.dim, 'dimShown'); setOp(egEl, fx.eg < 0.004 ? 0 : fx.eg, 'egShown'); setOp(eiEl, fx.ei < 0.004 ? 0 : fx.ei, 'eiShown');
+}
+function update(dt) {
+  T += dt;
+  if (S.state === 'caught') updateCaught(dt);
+  if (S.splitCd > 0) S.splitCd -= dt;
+  readInput();
+  updateCat(dt);
+  updateBlobs(dt);
+  updateMouse(dt);
+  catAnim.update(dt); mouseAnim.update(dt);
+  // footfalls from the clips' phase
+  if (cat.vis && (cat.s === 'free')) {
+    footsteps(catAnim, 'catW', catAnim.acts.Walk, FOOT.catWalk, catStep, 0.32);
+    footsteps(catAnim, 'catR', catAnim.acts.Run, FOOT.catRun, catStep, 0.45);
+  } else { stepSt.catW = stepSt.catR = -1; }
+  footsteps(mouseAnim, 'mouseW', mouseAnim.acts.Walk, FOOT.mouseWalk, mouseStep, 0.4);
+  footsteps(mouseAnim, 'mouseR', mouseAnim.acts.Run, FOOT.mouseRun, mouseStep, 0.55);
+  updateBlink(dt);
+  updateGlassFx(dt);
+  applyTransforms();
+  updateCamera(dt, false);
+  applyAbilityMeshes();
+  updateParticles(dt);
+  uMkTime.value = T;
+  updatePrompts();
+  updateFx(dt);
+}
+let raf = 0, lastT = 0, frames = 0, paused = false;
+function frame(now) {
+  if (paused) { raf = 0; return; }
+  raf = requestAnimationFrame(frame);
+  let dt = (now - lastT) / 1000; lastT = now;
+  if (!(dt > 0)) dt = 0.001; else if (dt > 0.05) dt = 0.05;
+  update(dt);
+  renderer.render(scene, camera);
+  frames++;
+}
+function onResize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const wv = cam.fpw * cam.fpw * (3 - 2 * cam.fpw);
+  camera.fov = lerp(fovFor(false), fovFor(true), wv);
+  camera.near = lerp(TP_NEAR, FP_NEAR, wv);
+  camera.updateProjectionMatrix();
+  if (uFxScale) uFxScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * D2R / 2));
+}
+addEventListener('resize', onResize);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; clearInput(); }
+  else if (S.state !== 'load' && !raf && !paused) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
+});
+
+async function warmup() {
+  onResize();
+  resetWorld();
+  // compile every program up front (liquid, eyes, ability meshes, instanced jelly, points) while the story covers the canvas
+  liquid.visible = eyes.visible = true; eyeMat.opacity = 1; liquid.scale.y = LIQ_H;
+  const extra = [blob, peyes, ice, blobs, blobEyes, blobShs, fxPts];
+  for (const o of extra) o.visible = true;
+  blobs.count = blobEyes.count = blobShs.count = 1;
+  emit(2, catSpawnX, 0.02, catSpawnZ, 0, 0, 0, 0.004, 0.004, 0.05, 1, 1, 1, 0.01, 0, 0);
+  try { await renderer.compileAsync(scene, camera); } catch (_) {}
+  renderer.render(scene, camera);   // uploads textures while the story still covers the canvas
+  liquid.visible = eyes.visible = false; eyeMat.opacity = 0;
+  for (const o of extra) o.visible = false;
+  clearParticles();
+}
+function startGame() {
+  document.body.classList.add('play');
+  onResize();
+  resetWorld();
+  S.state = 'play';
+  lastT = performance.now();
+  if (!raf && !document.hidden) raf = requestAnimationFrame(frame);
+  JC.reveal();
+  sfx.onUnlock(startRoomAudio);   // ambience + the fridge's hum start as soon as audio is allowed
+}
+
+// small handle for testing in the console (hidden pane: drive frames with step())
+window.__jc = { S, cat, mouse, cam, fx, renderer, camera, scene, K, inp, mouths, perches, legs, tunnels, sb, spot, sfx, inPuddle,
+  get view() { return viewI; }, set view(v) { viewI = ((v % VIEWS.length) + VIEWS.length) % VIEWS.length; },
+  get frames() { return frames; },
+  get catAnim() { return catAnim && catAnim.name; }, get mouseAnim() { return mouseAnim && mouseAnim.name; },
+  get pills() { return pills.map(p => p.cur); },
+  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); renderer.render(scene, camera); return renderer.info.render.calls; },
+  bench(n = 120) {
+    const gl = renderer.getContext(), t0 = performance.now();
+    for (let i = 0; i < n; i++) { update(1 / 60); renderer.render(scene, camera); }
+    gl.finish(); return (performance.now() - t0) / n;
+  },
+  info() { const r = renderer.info.render; return { calls: r.calls, tris: r.triangles, state: cat.s, mouse: mouse.s, view: viewI }; },
+  tp(x, z, yaw) { cat.p.set(x, 0, z); cat.y = floorH(x, z); if (yaw !== undefined) cat.yaw = cat.tYaw = yaw; cat.speed = 0; updateCamera(0, true); },
+  mouseTo(x, z, s) { mouse.p.set(x, 0, z); mouse.y = floorH(x, z); if (s === 'chase') { mouse.s = 'chase'; mouse.t = 0; mouse.hunt = true; mouse.lx = cat.p.x; mouse.lz = cat.p.z; mouse.replan = 0; } else if (s) { mouse.s = s; mouse.t = 0; } },
+  grace(v) { S.grace = v; },
+  ability: id => doAbility(id),
+  drag: (dx, dy) => applyDrag(dx, dy),
+  joy(x, y) { if (x === null) { jid = null; joyX = joyY = joyMag = 0; return; } jid = 'sim'; joyX = x; joyY = y; joyMag = Math.min(1, Math.hypot(x, y)); },
+  snap() { updateCamera(0, true); },
+  pause(on) { paused = !!on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!on && !raf && !document.hidden) { lastT = performance.now(); raf = requestAnimationFrame(frame); } },
+};
+
+// Embedded GLB images: decode straight from the bytes (no blob: URL fetch, which a strict CSP may refuse).
+class DirectImageTextures {
+  constructor(parser) { this.parser = parser; this.name = 'directImageTextures'; }
+  loadTexture(index) {
+    const parser = this.parser, json = parser.json, def = json.textures[index];
+    const src = def && def.source !== undefined ? json.images[def.source] : null;
+    if (!src || src.bufferView === undefined || typeof createImageBitmap !== 'function') return null;
+    return parser.getDependency('bufferView', src.bufferView)
+      .then(buf => createImageBitmap(new Blob([buf], { type: src.mimeType || 'image/jpeg' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+      .then(bmp => {
+        const tex = new THREE.Texture(bmp), sm = (json.samplers || [])[def.sampler] || {};
+        const wrap = w => (w === 33071 ? THREE.ClampToEdgeWrapping : w === 33648 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping);
+        tex.flipY = false; tex.name = def.name || src.name || '';
+        tex.magFilter = sm.magFilter === 9728 ? THREE.NearestFilter : THREE.LinearFilter;
+        tex.minFilter = sm.minFilter === 9729 ? THREE.LinearFilter : sm.minFilter === 9728 ? THREE.NearestFilter : THREE.LinearMipmapLinearFilter;
+        tex.wrapS = wrap(sm.wrapS); tex.wrapT = wrap(sm.wrapT);
+        tex.needsUpdate = true;
+        parser.associations.set(tex, { textures: index });
+        return tex;
+      })
+      .catch(() => parser.loadTexture(index));
+  }
+}
+
+(async () => {
+  const A = await JC.assets;
+  const C = JSON.parse(new TextDecoder().decode(A['colliders.json']));
+  const loader = new GLTFLoader();
+  loader.register(parser => new DirectImageTextures(parser));
+  const [kg, cg, mg, rg] = await Promise.all([loader.parseAsync(A['kitchen-glb.json'], ''), loader.parseAsync(A['cat-glb.json'], ''),
+    loader.parseAsync(A['mouse-glb.json'], ''), A['realcat-glb.json'] ? loader.parseAsync(A['realcat-glb.json'], '') : null]);
+  build(C, kg, cg, mg);
+  await warmup();
+  JC.ready = true;
+  if (location.hash !== '#play') {
+    // Real-time story (story.js) on the same renderer and scene. It may move the game's cat and mouse; startGame() resets them.
+    const ctx = {
+      THREE, renderer, scene, camera, canvas, coarse, C, sfx, AnimSet, floorH, onResize,
+      kitchen: kg.scene, gltf: { cat: cg, mouse: mg, realcat: rg },
+      game: { catRoot, catModel, catAnim, mouseRoot, mouseAnim, liquid, eyes, eyeMat, shCat, shMouse, glassX, glassZ, CAT_SCALE, MOUSE_SCALE },
+      mats: { jelly, glassMat, makeEyeTex, makeBlobTex, uSunView, sunDir },
+      fadeEl: $('fade'), hideLoad: JC.hideLoad,
+    };
+    try { const story = await import('./story.js?v=4'); await story.playStory(ctx); }
+    catch (e) { console.error('story', e); }
+  }
+  startGame();
+})().catch(e => console.error(e));
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+[bake    0.2s] converted 341
+[bake    0.2s] triangles after convert 56950
+[bake    0.3s] pre-joined walls 34 -> Walls
+[bake    0.3s] pre-joined kitchen 85 -> Kitchen
+[bake    0.4s] pre-joined furniture 60 -> Furniture
+[bake    0.4s] pre-joined props 149 -> Props
+[bake    0.4s] pre-joined rugs 6 -> Rugs
+[bake    0.4s] group floor 1 objects
+Blender 4.5.3 LTS (hash 67807e1800cc built 2025-09-09 01:33:33)
+Read blend: "C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\assets\kitchen_full.blend"
+Fra:1 Mem:303.01M (Peak 303.01M) | Time:119:55:06.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:303.02M (Peak 303.02M) | Time:119:55:06.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:303.02M (Peak 303.02M) | Time:119:55:06.11 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:305.03M (Peak 305.03M) | Time:119:55:06.11 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:305.08M (Peak 305.08M) | Time:119:55:06.11 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Furniture
+Fra:1 Mem:305.14M (Peak 305.14M) | Time:119:55:06.11 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:305.21M (Peak 305.21M) | Time:119:55:06.11 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:310.20M (Peak 312.94M) | Time:119:55:06.12 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:310.20M (Peak 312.94M) | Time:119:55:06.12 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Irr_floor
+Fra:1 Mem:310.20M (Peak 312.94M) | Time:119:55:06.12 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading CatFaceDecal
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  156.7s]   baked DIFFUSE {'INDIRECT', 'DIRECT'} 96 Irr_floor 156.3s
+Fra:1 Mem:370.34M (Peak 957.91M) | Time:119:57:42.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:370.35M (Peak 957.91M) | Time:119:57:42.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:370.35M (Peak 957.91M) | Time:119:57:42.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:370.62M (Peak 957.91M) | Time:119:57:42.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:370.65M (Peak 957.91M) | Time:119:57:42.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Furniture
+Fra:1 Mem:370.70M (Peak 957.91M) | Time:119:57:42.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:370.72M (Peak 957.91M) | Time:119:57:42.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:370.72M (Peak 957.91M) | Time:119:57:42.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:374.22M (Peak 957.91M) | Time:119:57:42.37 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:374.21M (Peak 957.91M) | Time:119:57:42.37 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  160.2s]   baked DIFFUSE {'COLOR'} 4 Alb_floor 3.4s
+Fra:1 Mem:157.95M (Peak 157.95M) | Time:00:00.00 | Compositing
+Saved: 'C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\irr_floor_dn.exr'
+Time: 00:03.43 (Saving: 00:00.21)
+
+[bake  164.5s]   wrote C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\K_Floor.jpg
+Info: Saved as "bake_progress.blend"
+[bake  164.6s] group walls 2 objects
+Fra:1 Mem:562.68M (Peak 562.68M) | Time:00:04.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:562.68M (Peak 562.68M) | Time:00:04.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:562.68M (Peak 562.68M) | Time:00:04.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:562.87M (Peak 562.87M) | Time:00:04.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:562.89M (Peak 562.89M) | Time:00:04.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Furniture
+Fra:1 Mem:563.28M (Peak 563.28M) | Time:00:04.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:563.32M (Peak 563.32M) | Time:00:04.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Sun
+Fra:1 Mem:563.64M (Peak 563.64M) | Time:00:04.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:566.55M (Peak 568.58M) | Time:00:04.60 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:566.55M (Peak 568.58M) | Time:00:04.60 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:566.55M (Peak 568.58M) | Time:00:04.60 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Irr_walls
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  209.1s]   baked DIFFUSE {'INDIRECT', 'DIRECT'} 48 Irr_walls 44.5s
+Fra:1 Mem:626.69M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:626.69M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:626.69M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:626.86M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:626.99M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Props
+Fra:1 Mem:627.04M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Furniture
+Fra:1 Mem:627.06M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:627.07M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:627.07M (Peak 1214.25M) | Time:00:49.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:630.56M (Peak 1214.25M) | Time:00:49.18 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:630.56M (Peak 1214.25M) | Time:00:49.18 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:630.56M (Peak 1214.25M) | Time:00:49.18 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_walls
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  211.8s]   baked DIFFUSE {'COLOR'} 4 Alb_walls 2.6s
+Fra:1 Mem:690.58M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:690.58M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:690.58M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:690.84M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:690.86M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Props
+Fra:1 Mem:691.01M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Furniture
+Fra:1 Mem:691.15M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:691.53M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Sun
+Fra:1 Mem:691.65M (Peak 1214.25M) | Time:00:51.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:694.45M (Peak 1214.25M) | Time:00:51.82 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:694.45M (Peak 1214.25M) | Time:00:51.82 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:694.45M (Peak 1214.25M) | Time:00:51.82 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Emit_walls
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  213.8s]   baked EMIT set() 4 Emit_walls 2.0s
+Fra:1 Mem:350.09M (Peak 350.09M) | Time:00:00.00 | Compositing
+Saved: 'C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\irr_walls_dn.exr'
+Time: 00:03.57 (Saving: 00:00.16)
+
+[bake  218.2s]   wrote C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\K_Walls.jpg
+Info: Saved as "bake_progress.blend"
+[bake  218.2s] group kitchen 1 objects
+Fra:1 Mem:755.50M (Peak 755.50M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:755.50M (Peak 755.50M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:755.50M (Peak 755.50M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:755.76M (Peak 755.76M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:755.81M (Peak 755.81M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Furniture
+Fra:1 Mem:755.86M (Peak 755.86M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:755.88M (Peak 755.88M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Sun
+Fra:1 Mem:755.88M (Peak 755.88M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:755.88M (Peak 755.88M) | Time:00:04.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:759.37M (Peak 762.40M) | Time:00:04.69 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:759.37M (Peak 762.40M) | Time:00:04.69 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:759.37M (Peak 762.40M) | Time:00:04.69 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Emit_walls
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  255.1s]   baked DIFFUSE {'INDIRECT', 'DIRECT'} 48 Irr_kitchen 36.8s
+Fra:1 Mem:819.51M (Peak 1407.07M) | Time:00:41.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:819.51M (Peak 1407.07M) | Time:00:41.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:819.51M (Peak 1407.07M) | Time:00:41.58 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:819.81M (Peak 1407.07M) | Time:00:41.58 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:819.83M (Peak 1407.07M) | Time:00:41.58 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:819.93M (Peak 1407.07M) | Time:00:41.58 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:819.93M (Peak 1407.07M) | Time:00:41.58 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:823.38M (Peak 1407.07M) | Time:00:41.59 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:823.38M (Peak 1407.07M) | Time:00:41.60 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading CatFaceDecal
+Fra:1 Mem:823.38M (Peak 1407.07M) | Time:00:41.60 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Emit_walls
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  257.9s]   baked DIFFUSE {'COLOR'} 4 Alb_kitchen 2.8s
+Fra:1 Mem:478.44M (Peak 478.44M) | Time:00:00.00 | Compositing
+Saved: 'C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\irr_kitchen_dn.exr'
+Time: 00:03.37 (Saving: 00:00.14)
+
+[bake  262.0s]   wrote C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\K_Kitchen.jpg
+Info: Saved as "bake_progress.blend"
+[bake  262.0s] group furniture 1 objects
+Fra:1 Mem:883.52M (Peak 883.52M) | Time:00:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:883.52M (Peak 883.52M) | Time:00:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:883.52M (Peak 883.52M) | Time:00:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:883.71M (Peak 883.71M) | Time:00:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:883.80M (Peak 883.80M) | Time:00:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Props
+Fra:1 Mem:884.09M (Peak 884.09M) | Time:00:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:884.47M (Peak 884.47M) | Time:00:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Sun
+Fra:1 Mem:884.83M (Peak 884.83M) | Time:00:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:887.39M (Peak 889.42M) | Time:00:04.35 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:887.39M (Peak 889.42M) | Time:00:04.35 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:887.39M (Peak 889.42M) | Time:00:04.35 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Irr_furniture
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  311.8s]   baked DIFFUSE {'INDIRECT', 'DIRECT'} 48 Irr_furniture 49.7s
+Fra:1 Mem:947.53M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:947.53M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:947.54M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:947.79M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:947.82M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Props
+Fra:1 Mem:948.10M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Furniture
+Fra:1 Mem:948.11M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:948.64M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Sun
+Fra:1 Mem:949.02M (Peak 1535.09M) | Time:00:54.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:951.40M (Peak 1535.09M) | Time:00:54.11 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:951.40M (Peak 1535.09M) | Time:00:54.11 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:951.40M (Peak 1535.09M) | Time:00:54.11 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Emit_walls
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  314.8s]   baked DIFFUSE {'COLOR'} 4 Alb_furniture 3.0s
+Fra:1 Mem:606.64M (Peak 606.64M) | Time:00:00.00 | Compositing
+Saved: 'C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\irr_furniture_dn.exr'
+Time: 00:03.34 (Saving: 00:00.15)
+
+[bake  318.9s]   wrote C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\K_Furniture.jpg
+Info: Saved as "bake_progress.blend"
+[bake  318.9s] group props 1 objects
+[bake  319.0s]   upscaled bowl/magnet UV faces 818
+Fra:1 Mem:1013.64M (Peak 1013.64M) | Time:00:04.39 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:1013.64M (Peak 1013.64M) | Time:00:04.39 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:1013.65M (Peak 1013.65M) | Time:00:04.39 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:1013.90M (Peak 1013.90M) | Time:00:04.39 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:1013.94M (Peak 1013.94M) | Time:00:04.39 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:1014.18M (Peak 1014.18M) | Time:00:04.39 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:1014.18M (Peak 1014.18M) | Time:00:04.39 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:1017.51M (Peak 1019.60M) | Time:00:04.40 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1017.51M (Peak 1019.60M) | Time:00:04.40 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:1017.51M (Peak 1019.60M) | Time:00:04.40 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_furniture
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  328.9s]   baked DIFFUSE {'INDIRECT', 'DIRECT'} 48 Irr_props 9.8s
+Fra:1 Mem:1077.65M (Peak 1665.22M) | Time:00:14.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:1077.66M (Peak 1665.22M) | Time:00:14.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:1077.66M (Peak 1665.22M) | Time:00:14.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:1077.82M (Peak 1665.22M) | Time:00:14.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:1077.94M (Peak 1665.22M) | Time:00:14.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Props
+Fra:1 Mem:1078.23M (Peak 1665.22M) | Time:00:14.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:1078.61M (Peak 1665.22M) | Time:00:14.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Sun
+Fra:1 Mem:1078.61M (Peak 1665.22M) | Time:00:14.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:1081.53M (Peak 1665.22M) | Time:00:14.28 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1081.52M (Peak 1665.22M) | Time:00:14.28 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:1081.52M (Peak 1665.22M) | Time:00:14.28 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_furniture
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  331.3s]   baked DIFFUSE {'COLOR'} 4 Alb_props 2.3s
+Fra:1 Mem:735.57M (Peak 735.57M) | Time:00:00.00 | Compositing
+Saved: 'C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\irr_props_dn.exr'
+Time: 00:03.41 (Saving: 00:00.16)
+
+[bake  335.4s]   wrote C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\K_Props.jpg
+Info: Saved as "bake_progress.blend"
+[bake  335.4s] group rugs 1 objects
+Fra:1 Mem:1140.40M (Peak 1140.40M) | Time:00:04.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:1140.41M (Peak 1140.41M) | Time:00:04.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:1140.41M (Peak 1140.41M) | Time:00:04.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:1140.68M (Peak 1140.68M) | Time:00:04.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:1140.70M (Peak 1140.70M) | Time:00:04.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:1140.70M (Peak 1140.71M) | Time:00:04.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Sun
+Fra:1 Mem:1140.73M (Peak 1140.73M) | Time:00:04.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:1140.73M (Peak 1140.73M) | Time:00:04.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:1144.28M (Peak 1146.36M) | Time:00:04.43 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1144.27M (Peak 1146.36M) | Time:00:04.43 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:1144.27M (Peak 1146.36M) | Time:00:04.43 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading CatFaceDecal
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  389.3s]   baked DIFFUSE {'INDIRECT', 'DIRECT'} 48 Irr_rugs 53.8s
+Fra:1 Mem:1204.42M (Peak 1791.98M) | Time:00:58.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Floor
+Fra:1 Mem:1204.42M (Peak 1791.98M) | Time:00:58.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | BounceFill
+Fra:1 Mem:1204.42M (Peak 1791.98M) | Time:00:58.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Foliage
+Fra:1 Mem:1204.68M (Peak 1791.98M) | Time:00:58.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Kitchen
+Fra:1 Mem:1204.71M (Peak 1791.98M) | Time:00:58.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Rugs
+Fra:1 Mem:1204.95M (Peak 1791.98M) | Time:00:58.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | FillCeiling
+Fra:1 Mem:1204.95M (Peak 1791.98M) | Time:00:58.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | WindowGlow
+Fra:1 Mem:1208.29M (Peak 1791.98M) | Time:00:58.28 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1208.29M (Peak 1791.98M) | Time:00:58.28 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Alb_floor
+Fra:1 Mem:1208.29M (Peak 1791.98M) | Time:00:58.28 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading CatFaceDecal
+Info: Baking map saved to internal image, save it externally or pack it
+[bake  392.5s]   baked DIFFUSE {'COLOR'} 4 Alb_rugs 3.2s
+Fra:1 Mem:863.65M (Peak 863.65M) | Time:00:00.00 | Compositing
+Saved: 'C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\irr_rugs_dn.exr'
+Time: 00:03.43 (Saving: 00:00.19)
+
+[bake  396.7s]   wrote C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\work\kitchen\bake\K_Rugs.jpg
+Info: Saved as "bake_progress.blend"
+[bake  396.8s] bakes done {'floor': 'C:\\Users\\user\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\\adbeb5a0-3e9b-4985-bb15-83be335137a6\\scratch-2026-12-02-9c4991\\work\\kitchen\\bake\\K_Floor.jpg', 'walls': 'C:\\Users\\user\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\\adbeb5a0-3e9b-4985-bb15-83be335137a6\\scratch-2026-12-02-9c4991\\work\\kitchen\\bake\\K_Walls.jpg', 'kitchen': 'C:\\Users\\user\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\\adbeb5a0-3e9b-4985-bb15-83be335137a6\\scratch-2026-12-02-9c4991\\work\\kitchen\\bake\\K_Kitchen.jpg', 'furniture': 'C:\\Users\\user\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\\adbeb5a0-3e9b-4985-bb15-83be335137a6\\scratch-2026-12-02-9c4991\\work\\kitchen\\bake\\K_Furniture.jpg', 'props': 'C:\\Users\\user\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\\adbeb5a0-3e9b-4985-bb15-83be335137a6\\scratch-2026-12-02-9c4991\\work\\kitchen\\bake\\K_Props.jpg', 'rugs': 'C:\\Users\\user\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\scratch-workspaces\\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\\adbeb5a0-3e9b-4985-bb15-83be335137a6\\scratch-2026-12-02-9c4991\\work\\kitchen\\bake\\K_Rugs.jpg'}
+[bake  396.8s] joined Floor 1 faces
+[bake  396.8s] joined Walls 1682 faces
+[bake  396.8s] joined Kitchen 6612 faces
+[bake  396.8s] joined Furniture 4356 faces
+[bake  396.8s] joined Props 19620 faces
+[bake  396.8s] joined Rugs 436 faces
+Info: Deleted 465 data-block(s)
+[bake  396.9s] final triangles 56950
+Info: Packed 6 file(s)
+Info: Saved as "kitchen_bake.blend"
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 4.5\4.5\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+18:30:05 | INFO: Starting glTF 2.0 export
+18:30:05 | INFO: Extracting primitive: Floor
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: Walls
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: GlassWindowBack
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: GlassWindowFront
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: GlassVase
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: GlassPuddle
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: GlassCup
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: Kitchen
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: Props
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: Furniture
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Extracting primitive: Rugs
+18:30:05 | INFO: Primitives created: 1
+18:30:05 | INFO: Finished glTF 2.0 export in 0.3869750499725342 s
+
+[bake  398.0s] exported C:\Users\user\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\8b1654c6-977d-4599-8f5d-04cd8e8c6c64\adbeb5a0-3e9b-4985-bb15-83be335137a6\scratch-2026-12-02-9c4991\game\kitchen.glb 5.304168 MB
+[bake  398.0s] ALL DONE
+
+Blender quit

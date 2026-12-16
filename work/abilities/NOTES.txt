@@ -1,0 +1,14 @@
+Abilities agent working notes (three.js coords: x, y up, z = -blender_y). Measured with probe_kitchen.py / probe_stools.py.
+
+Plinths (kick boards, 9 cm tall, recessed 6 cm under the doors; door bottoms at y 0.102):
+  CabLeft_Kick  front face x = -1.71, z -1.98..-0.25   (doors face x -1.632, collider edge x -1.62)
+  CabBack_Kick  front face z = -2.21, x -0.62..1.63    (doors face z -2.132, collider edge z -2.12)
+  CabRight_Kick front face x =  1.71, z -2.15..-1.12   (collider edge x 1.62)
+  Fridge: body x -2.21..-1.43, z -2.72..-2.08, body bottom y 0.06, door bottom y 0.075, door front z -2.03,
+          black grille (Fridge_Kick) z -2.135..-2.085, x -2.16..-1.48. Only x -1.62..-1.43 of its front is reachable
+          (cabLeft runs up to z -1.98 in front of the rest).
+  Stove: body to the floor (no plinth), x -1.40..-0.64, front z -2.10.
+Stool rungs: y 0.209..0.231 (centre 0.22, r 0.011) on both stools; seat at 0.582..0.62. Legs splay from r 0.155 (floor).
+Puddle (GlassPuddle): x -1.4165..-1.1753, z -0.1258..0.4371, y 0.0004..0.0022.
+Footfalls (phase 0..1): cat Walk fL 0.00 bL 0.46 fR 0.50 bR 0.96; Run front ~0.96/0.00, hind 0.57.
+                        mouse Walk 0.0 / 0.5 (trot), Run 0.95 / 0.45.
