@@ -2590,7 +2590,7 @@ class DirectImageTextures {
       mats: { jelly, glassMat, makeEyeTex, makeBlobTex, uSunView, sunDir },
       fadeEl: $('fade'), hideLoad: JC.hideLoad,
     };
-    try { const story = await import('./story.js?v=4'); await story.playStory(ctx); }
+    try { const story = await import('./story.js?v=8'); await story.playStory(ctx); }
     catch (e) { console.error('story', e); }
   }
   startGame();

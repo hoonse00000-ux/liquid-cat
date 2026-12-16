@@ -48,8 +48,51 @@ function runStory(ctx, resolve) {
   const addObj = o => { scene.add(o); added.push(o); return o; };
 
   // ---------------------------------------------------------------- the realistic cat (or its stand-in)
+  // ---------------------------------------------------------------- jar conform (vertex shader, world space)
+  // While the cat pours into the jar or climbs out, every vertex below the mouth is squeezed radially inside the glass
+  // (soft limit at uCR) and anything that would sink under the jar floor piles up into a pool layer of height uCPool,
+  // which sits inside the opaque black liquid. The cat keeps its size: the jar shapes it, nothing crosses the glass.
+  const CU = {
+    uCJar: { value: new THREE.Vector4(0, 0, 0, 1) },   // jar axis x, z, floor y, mouth y
+    uCR: { value: 0.104 }, uCK: { value: 0 }, uCPool: { value: 0.02 },
+  };
+  const CONF_HEAD = `uniform vec4 uCJar; uniform float uCR, uCK, uCPool;
+  vec3 jarConform(vec3 p) {
+    if (uCK <= 0.0) return p;
+    vec2 d = p.xz - uCJar.xy;
+    float r = length(d);
+    float below = smoothstep(-0.015, 0.012, uCJar.w - p.y) * uCK;   // funnels in just above the mouth, full inside
+    float r0 = 0.55 * uCR;
+    if (r > r0 && below > 0.0) {
+      float rr = r0 + (uCR - r0) * (1.0 - exp(-(r - r0) / (uCR - r0)));
+      p.xz = mix(p.xz, uCJar.xy + d * (rr / r), below);
+      r = mix(r, rr, below);
+    }
+    float inside = 1.0 - smoothstep(uCR, uCR + 0.03, r);
+    float top = uCJar.z + uCPool;
+    if (p.y < top) p.y = mix(p.y, uCJar.z + uCPool * exp((p.y - top) / uCPool), uCK * inside);
+    return p;
+  }
+  `;
+  const CONF_PROJ = THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;',
+    'mvPosition = viewMatrix * vec4(jarConform((modelMatrix * mvPosition).xyz), 1.0);');
+  function withConform(m, key) {
+    const prev = m.onBeforeCompile, base = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => {
+      if (prev) prev.call(m, sh, r);
+      Object.assign(sh.uniforms, CU);
+      sh.vertexShader = CONF_HEAD + sh.vertexShader.replace('#include <project_vertex>', CONF_PROJ);
+    };
+    m.customProgramCacheKey = () => base + '|conform' + key;
+    m.needsUpdate = true;
+  }
+
   const RC = buildRealCat();
   addObj(RC.root);
+  withConform(RC.fur.main, 'M');
+  RC.fur.shells.forEach((m, i) => withConform(m, 'S' + i));
+  if (RC.eyes) withConform(RC.eyes.material, 'E');
+  if (RC.whisk) withConform(RC.whisk.material, 'W');
 
   function buildRealCat() {
     const real = ctx.gltf.realcat;
@@ -265,6 +308,7 @@ function runStory(ctx, resolve) {
   const jar = new THREE.Group(); jar.name = 'storyJar';
   addObj(jar);
   jar.position.set(J.x, fl(J.x, J.z), J.z);
+  CU.uCJar.value.set(J.x, J.z, jar.position.y + 0.006, jar.position.y + JAR_H);
   {
     const pts = [[0.0, 0.004], [0.1, 0.004], [0.116, 0.007], [0.123, 0.016], [0.125, 0.03], [0.125, 0.165], [0.121, 0.192],
       [0.111, 0.21], [0.102, 0.219], [0.1, 0.226], [0.103, 0.232], [0.106, 0.236]].map(p => new THREE.Vector2(p[0], p[1]));
@@ -625,7 +669,8 @@ function runStory(ctx, resolve) {
   // 3. liquid all along: hops into the jar and pours itself in; black liquid with two blinking yellow eyes
   // realcat HopUp: airborne from frame 14 (0.467 s)
   const HOP_T0 = 0.5, HOP_LEAVE = RC.real ? 0.467 : 0.25, HOP_AIR = 0.55, POUR0 = HOP_T0 + HOP_LEAVE + HOP_AIR, POUR1 = POUR0 + 2.1;
-  const POUR_P0 = 0.6;   // nose-down pitch when it reaches the mouth (more than ~1 rad splays the tucked legs upward)
+  const POUR_P0 = 0.9;     // nose-down pitch when the nose reaches the mouth
+  const POUR_DROP = 0.62;  // how far the root slides down while pouring: enough for the tail tip to pass the mouth
   // keep the lowest body point above floorY. Approximation: body centre TILT_Y above the root, half-length RC_L, pitched about the centre.
   const RC_L = 0.18;
   function liftFloor(y, floorY, pitch, syT) {
@@ -636,6 +681,7 @@ function runStory(ctx, resolve) {
   const yawJ = yawTo(HOP.x, HOP.z, J.x, J.z);
   SHOTS.push({
     name: 'pour', dur: 7.2, fadeIn: 0, fadeOut: 0.45,
+    tailDroop: t => sm(POUR0 + 0.1, POUR0 + 0.9, t),
     enter() {
       showRC(true); rcSquash(1, 1); setJelly(0); jarState(0, 0, 0);
       placeRC(HOP.x, fl(HOP.x, HOP.z), HOP.z, yawJ);
@@ -652,24 +698,22 @@ function runStory(ctx, resolve) {
       const y0 = fl(HOP.x, HOP.z), yEnd = jy + JAR_H + 0.03;
       let y = y0 * (1 - ua) + yEnd * ua + 4 * 0.06 * ua * (1 - ua);
       let pitch = POUR_P0 * sm(0.3, 1.0, ua);
-      let s = 1, sy = 1, sxz = 1, jl = 0;
+      let jl = 0, kc = sm(0.8, 1.0, ua);
       const up = clamp((t - POUR0) / (POUR1 - POUR0), 0, 1);
       if (t >= POUR0) {
-        // pouring: the whole cat drains into the mouth. It shrinks about its body centre while that centre sinks to the
-        // liquid surface, so nothing ever passes below the jar floor; a gentle vertical stretch reads as a pour.
-        const e = lerp(ease(up), 1 - (1 - up) * (1 - up), 0.6);   // slips in quickly, then settles
-        pitch = lerp(POUR_P0, 1.0, sm(0, 0.7, e));
-        s = lerp(1, 0.05, e);
-        sy = lerp(1, 1.22, sm(0, 0.6, e)); sxz = lerp(1, 0.62, sm(0, 0.6, e));
-        y = lerp(yEnd + TILT_Y, jy + 0.06, e) - TILT_Y * sy * s;
-        jl = FILL * sm(0.05, 0.95, up);
-        x = J.x; z = J.z;
-      }
-      y = liftFloor(y, t >= POUR0 ? jy + 0.008 : fl(x, z), pitch, sy * s);
+        // pouring: it slides nose-first straight down through the mouth at full size. The jar-conform shader squeezes
+        // everything below the mouth inside the glass and pools what reaches the bottom into the rising black liquid.
+        const e = up < 0.5 ? 2 * up * up : 1 - 2 * (1 - up) * (1 - up);   // eases in, flows, eases out as the tail slips in
+        pitch = lerp(POUR_P0, 1.3, sm(0, 0.35, up));
+        y = yEnd - POUR_DROP * e;
+        jl = FILL * sm(0.1, 0.97, up);
+        x = J.x; z = J.z; kc = 1;
+      } else y = liftFloor(y, fl(x, z), pitch, 1);
+      CU.uCK.value = kc; CU.uCPool.value = Math.max(0.02, jl - 0.004);
       setJelly(0.55 * sm(0.0, 0.5, up));
       RC.fur.U.uWet.value = sm(0.0, 0.4, up);
       showRC(up < 0.995);
-      placeRC(x, y, z, yawJ, pitch); rcSquash(sy * s, sxz * s);
+      placeRC(x, y, z, yawJ, pitch); rcSquash(1, 1);
       if (t < HOP_T0 + HOP_LEAVE + 0.1) shadowUnder(game.shCat, HOP.x, HOP.z, yawJ, 4.2, 7.0, 0.45 * (1 - ua));
       else game.shCat.visible = false;
       const tEyes = POUR1 + 0.25;
@@ -738,7 +782,7 @@ function runStory(ctx, resolve) {
   });
 
   // 5. the cat rises out of the jar, hops out and sits; it notices the mouse
-  const R_UP0 = 0.5, R_UP1 = 1.7, R_HOP0 = 1.75, R_LAND = R_HOP0 + HOP_LEAVE + 0.5, R_CUT = R_LAND + 0.45;
+  const R_UP0 = 0.5, R_UP1 = 2.0, R_HOP0 = 2.05, R_LAND = R_HOP0 + HOP_LEAVE + 0.5, R_CUT = R_LAND + 0.45;
   const yawOut = yawTo(J.x, J.z, CS.x, CS.z);
   SHOTS.push({
     name: 'reform', dur: 5.2, fadeIn: 0, fadeOut: 0,
@@ -754,26 +798,34 @@ function runStory(ctx, resolve) {
       const jy = jar.position.y;
       const ur = clamp((t - R_UP0) / (R_UP1 - R_UP0), 0, 1), er = ease(ur);
       const uh = clamp((t - R_HOP0 - HOP_LEAVE) / 0.5, 0, 1), eh = ease(uh);
-      // the reverse of the pour: the cat grows back out of the liquid about its body centre, head up, until it stands in
-      // the jar; nothing passes below the jar floor
-      // it only grows to ~55% inside the jar (a full-size cat is longer than the jar is wide); the rest comes during the hop out
-      const S_IN = 0.55, s = lerp(0.05, S_IN, er);
+      // the reverse of the pour, at full size: head first, the cat rises out of the liquid straight up the jar's axis.
+      // The jar-conform shader keeps whatever is still below the mouth inside the glass and pooled in the draining
+      // liquid. It levels out as it clears the mouth and ends perched on the rim, then hops down from there.
+      // driven by the hind paws (~12 cm behind the pivot, the lowest point while head-up): they climb from the liquid to
+      // the rim while the body levels out, so the cat is always supported by the jar and never hovers above it
+      const P0 = -1.25, HB = 0.12;
+      const hindY = (yr, p) => yr + TILT_Y * (1 - Math.cos(p)) - HB * Math.abs(Math.sin(p));
+      const yLow = jy + 0.006 + FILL - 0.186 - TILT_Y, yRim = jy + JAR_H + 0.004;
+      const h = lerp(hindY(yLow, P0), yRim, er);
       let x = J.x, z = J.z, yaw = yawOut;
-      let sy = lerp(1.22, 1, sm(0.35, 1, er)), sxz = lerp(0.62, 1, sm(0.3, 1, er)), pitch = lerp(-0.6, -0.27, er);
-      let y = lerp(jy + 0.06, jy + TILT_Y * S_IN, er) - TILT_Y * sy * s, sc = s;
+      let pitch = lerp(P0, -0.06, sm(0.4, 1, ur));
+      let y = h - TILT_Y * (1 - Math.cos(pitch)) + HB * Math.abs(Math.sin(pitch));
+      let kc = 1;
       showRC(t > R_UP0 + 0.05);
       if (t >= R_HOP0) {
         if (RC.anim.name !== 'HopUp' && t < R_LAND) RC.anim.play('HopUp', 0.1, true);
         x = lerp(J.x, CS.x, eh); z = lerp(J.z, CS.z, eh);
         // realcat HopUp lifts its own root (~9 cm at the peak, ~3 cm tucked), so our arc is lower for it
-        y = lerp(jy, fl(CS.x, CS.z), eh) + (RC.real ? 0.15 : 0.22) * Math.sin(uh * Math.PI);
-        sxz = 1; sy = 1; sc = lerp(S_IN, 1, sm(0, 0.75, uh));
-        pitch = -0.27 * (1 - sm(0.0, 0.5, uh)) + 0.3 * Math.sin(uh * Math.PI) * sm(0.4, 0.7, uh);
+        const yTop = yRim - TILT_Y * (1 - Math.cos(0.06)) + HB * Math.sin(0.06);   // where the rise ended
+        y = lerp(yTop, fl(CS.x, CS.z), eh) + (RC.real ? 0.08 : 0.14) * Math.sin(uh * Math.PI);
+        pitch = -0.06 * (1 - sm(0.0, 0.4, uh)) + 0.32 * Math.sin(uh * Math.PI) * sm(0.35, 0.7, uh);
+        kc = 1 - sm(R_HOP0, R_HOP0 + HOP_LEAVE, t);
+        y = liftFloor(y, fl(x, z) + 0.004, pitch, 1);
       }
-      y = liftFloor(y, fl(x, z) + 0.004, pitch, sy * sc);
+      CU.uCK.value = kc; CU.uCPool.value = Math.max(0.02, FILL * (1 - sm(R_UP0, R_UP1 + 0.1, t)) - 0.004);
       if (t >= R_LAND && RC.anim.name === 'HopUp') RC.anim.play('Sit', 0.25, true);
       if (t >= R_LAND + 1.35 && RC.anim.name === 'Sit') RC.anim.play(RC.real ? 'Alert' : 'SitIdle', 0.4, true, RC.real ? 0 : 1.2);
-      placeRC(x, y, z, yaw, pitch); rcSquash(sy * sc, sxz * sc);
+      placeRC(x, y, z, yaw, pitch); rcSquash(1, 1);
       setJelly(0.5 * (1 - sm(R_HOP0, R_LAND + 0.6, t)));
       RC.fur.U.uWet.value = 0.6 * (1 - sm(R_LAND, R_LAND + 1.2, t));
       if (t > R_HOP0 + 0.2) shadowUnder(game.shCat, x, z, yaw, 4.2, 6.0, 0.45 * sm(R_HOP0, R_LAND, t)); else game.shCat.visible = false;
@@ -790,8 +842,11 @@ function runStory(ctx, resolve) {
         const bx = lerp(J.x, CS.x, 0.5), bz = lerp(J.z, CS.z, 0.5);
         // the realcat is leggier (head and body sit higher than the chibi stand-in's): frame a touch higher and wider
         const rr = RC.real ? 1 : 0;
-        camAt(bx + px * lerp(0.85, 0.78, k) - dJM.x * 0.22, lerp(0.2, 0.18, k) + 0.02 * rr, bz + pz * lerp(0.85, 0.78, k) - dJM.z * 0.22,
-          lerp(J.x, CS.x, lerp(0.15, 0.8, f)), 0.13 + 0.02 * rr + (0.06 + 0.03 * rr) * Math.sin(f * Math.PI), lerp(J.z, CS.z, lerp(0.15, 0.8, f)));
+        // tilt up and ease back while the full-size cat climbs out and stands on the rim, settle as it hops down
+        const lift = sm(R_UP0 + 0.3, R_UP1 - 0.1, t) * (1 - sm(R_HOP0 + HOP_LEAVE, R_LAND + 0.15, t));
+        const dd = lerp(0.85, 0.78, k) * (1 + 0.22 * lift);
+        camAt(bx + px * dd - dJM.x * 0.22, lerp(0.2, 0.18, k) + 0.02 * rr + 0.1 * lift, bz + pz * dd - dJM.z * 0.22,
+          lerp(J.x, CS.x, lerp(0.15, 0.8, f)), 0.13 + 0.02 * rr + 0.17 * lift + (0.06 + 0.03 * rr) * Math.sin(f * Math.PI) * (1 - lift), lerp(J.z, CS.z, lerp(0.15, 0.8, f)));
         cam.fov = 34 + 4 * rr; cam.kw = 0.6; cam.sway = 0.35;
       } else {
         // b: three-quarter front-right of the sitting cat, the mouse in the distance; ears up, it has noticed
@@ -1021,9 +1076,34 @@ function runStory(ctx, resolve) {
   const _eyeAx = new V3();
   const ovBones = RC.real ? [RC.chest, RC.eyeL, RC.eyeR, RC.pupL, RC.pupR].filter(Boolean) : [];
   const ovSave = ovBones.map(() => ({ p: new V3(), s: new V3(), on: false }));
+  // tail droop: upside down in the jar mouth the tail falls with gravity along the cat's back instead of sticking up
+  const tailB = [];
+  if (RC.real) { RC.model.traverse(o => { if (o.isBone && /^tail\d+$/i.test(o.name)) tailB.push(o); }); tailB.sort((a, b) => parseInt(a.name.slice(4)) - parseInt(b.name.slice(4))); }
+  const tailSave = tailB.map(() => new THREE.Quaternion());
+  let tailOn = false;
+  const _ta = new V3(), _tb = new V3(), _td = new V3(), _tg = new V3(), _back = new V3();
+  const _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qI = new THREE.Quaternion();
+  function droopTail(w) {
+    for (let i = 0; i < tailB.length; i++) tailSave[i].copy(tailB[i].quaternion);
+    tailOn = true;
+    RC.root.updateMatrixWorld(true);
+    RC.tilt.getWorldQuaternion(_q); _back.set(0, 1, 0).applyQuaternion(_q);
+    _tg.set(0, -1, 0).addScaledVector(_back, 0.4).normalize();
+    for (let i = 0; i < tailB.length - 1; i++) {
+      const b = tailB[i];
+      b.updateMatrixWorld(true);
+      b.getWorldPosition(_ta); tailB[i + 1].getWorldPosition(_tb);
+      _td.subVectors(_tb, _ta).normalize();
+      _q.setFromUnitVectors(_td, _tg); _qI.identity().slerp(_q, w * (0.55 + 0.45 * i / (tailB.length - 1)));
+      b.parent.getWorldQuaternion(_qp);
+      _q.copy(_qp).invert().multiply(_qI).multiply(_qp);
+      b.quaternion.premultiply(_q);
+    }
+  }
   function rcSave() { for (let i = 0; i < ovBones.length; i++) { ovSave[i].p.copy(ovBones[i].position); ovSave[i].s.copy(ovBones[i].scale); ovSave[i].on = true; } }
   function rcRestore() {
     for (let i = 0; i < ovBones.length; i++) if (ovSave[i].on) { ovBones[i].position.copy(ovSave[i].p); ovBones[i].scale.copy(ovSave[i].s); ovSave[i].on = false; }
+    if (tailOn) { for (let i = 0; i < tailB.length; i++) tailB[i].quaternion.copy(tailSave[i]); tailOn = false; }
   }
   function blinkK(t, times, len) {
     let k = 0;
@@ -1046,6 +1126,8 @@ function runStory(ctx, resolve) {
     }
     const pu = RC.eyeU ? RC.eyeU.uPupil.value : 0;
     if (pu > 0.001) for (const p of [RC.pupL, RC.pupR]) if (p) p.scale.x *= 1 + 1.7 * pu;
+    const td = shot.tailDroop ? shot.tailDroop(t) : 0;
+    if (td > 0.001 && tailB.length > 1) droopTail(td);
   }
   function eyeCenter(out) {
     if (RC.eyeL && RC.eyeR) {
@@ -1081,6 +1163,7 @@ function runStory(ctx, resolve) {
     const prev = SHOTS[S.i];
     if (prev && prev.exit && S.i !== i) prev.exit();
     S.i = i; S.t = 0; S.cue = 0;
+    CU.uCK.value = 0; CU.uCPool.value = 0.02;
     cam.shake = 0;
     rcRestore();
     RC.anim.update(0);
